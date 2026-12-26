@@ -12,7 +12,7 @@ export const site = {
   github: "https://github.com/techagents",
   twitter: "https://twitter.com/techagents",
   calendly: "https://calendly.com/techagents/intro",
-  heroBadge: "Available for Q3 partnerships · Remote-first",
+  heroBadge: "",
   mission:
     "To help ambitious teams turn bold ideas into products that feel effortless — and stay fast, reliable, and delightful as they grow.",
   aboutText:

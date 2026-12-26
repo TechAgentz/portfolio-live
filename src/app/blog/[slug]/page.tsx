@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
-import { Reveal } from "@/components/Motion";
+import PostTile from "@/components/PostTile";
 import { formatDate } from "@/lib/format";
 import { Icon } from "@/components/Icons";
 import { getPost, getPosts, getSettings } from "@/lib/queries";
@@ -33,7 +33,7 @@ export async function generateMetadata({
       type: "article",
       title: post.title,
       description: post.excerpt,
-      images: [post.cover],
+      images: post.cover ? [post.cover] : undefined,
       publishedTime: post.date,
       authors: [post.author],
     },
@@ -56,133 +56,84 @@ export default async function BlogPost({
 
   const related = allPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
 
+  const meta = [post.category, formatDate(post.date), post.readingTime]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <>
       <ScrollProgress />
       <Navbar settings={settings} />
-      <main>
-        <article className="pt-32 pb-20 sm:pt-40">
-          <div className="mx-auto max-w-3xl px-5 sm:px-8">
-            <Reveal direction="up">
-              <Link
-                href="/#blog"
-                className="mono inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-accent"
-              >
-                <Icon.arrow width={16} className="rotate-180" />
+      <main id="main" tabIndex={-1}>
+        <article className="wrap pb-20 pt-8 md:pt-14">
+          <div className="lg:grid lg:grid-cols-12 lg:gap-x-6">
+            <div className="lg:col-span-8 lg:col-start-3">
+              <Link href="/blog" className="link gap-2">
+                <Icon.arrow width={18} className="rotate-180" aria-hidden />
                 Back to Insights
               </Link>
-            </Reveal>
-
-            <Reveal direction="up" delay={0.05}>
-              <div className="mono mt-8 flex items-center gap-3 text-xs text-faint">
-                <span className="rounded-full bg-accent-soft px-3 py-1 font-semibold text-accent">
-                  {post.category}
-                </span>
-                <span>{formatDate(post.date)}</span>
-                <span>·</span>
-                <span>{post.readingTime}</span>
-              </div>
-            </Reveal>
-
-            <Reveal direction="up" delay={0.1}>
-              <h1 className="mt-5 font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-                {post.title}
-              </h1>
-            </Reveal>
-
-            <Reveal direction="up" delay={0.15}>
-              <p className="mt-5 text-lg leading-relaxed text-muted">
-                {post.excerpt}
-              </p>
-            </Reveal>
-
-            <Reveal direction="up" delay={0.2}>
-              <div className="mt-6 flex items-center gap-3 border-y border-border py-4">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-accent text-sm font-bold text-white">
-                  {post.author
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")}
-                </span>
-                <div className="text-sm">
-                  <div className="font-semibold">{post.author}</div>
-                  <div className="text-faint">TechAgents Team</div>
-                </div>
-              </div>
-            </Reveal>
+              <p className="mt-6 text-muted">{meta}</p>
+              <h1 className="t-h2 mt-3 max-w-[24ch]">{post.title}</h1>
+              {post.excerpt && (
+                <p className="t-lead mt-5 text-muted">{post.excerpt}</p>
+              )}
+              {post.author && (
+                <p className="mt-6">
+                  <span className="font-semibold">{post.author}</span>{" "}
+                  <span className="ml-1 text-muted">TechAgents Team</span>
+                </p>
+              )}
+            </div>
           </div>
 
-          <Reveal direction="up" delay={0.1} className="mx-auto mt-10 max-w-4xl px-5 sm:px-8">
-            <div className="relative aspect-[16/9] overflow-hidden rounded-3xl">
+          {post.cover && (
+            <div className="relative mt-10 aspect-[3/2] max-h-[70vh] w-full overflow-hidden rounded bg-paper md:aspect-[2/1]">
               <Image
                 src={post.cover}
-                alt={post.title}
+                alt=""
                 fill
-                sizes="(max-width: 896px) 100vw, 896px"
+                sizes="(max-width: 1440px) 100vw, 1360px"
                 className="object-cover"
-                priority
+                loading="eager"
+                fetchPriority="high"
               />
             </div>
-          </Reveal>
+          )}
 
-          <div className="mx-auto mt-12 max-w-3xl px-5 sm:px-8">
-            <div className="space-y-6 text-lg leading-relaxed text-[color:var(--muted)]">
-              {post.content.map((para, i) => (
-                <Reveal key={i} direction="up" amount={0.1}>
-                  <p className="text-foreground/80">{para}</p>
-                </Reveal>
-              ))}
-            </div>
+          <div className="mt-12 lg:grid lg:grid-cols-12 lg:gap-x-6">
+            <div className="lg:col-span-8 lg:col-start-3">
+              <div className="max-w-[68ch] space-y-[1.4em] text-lg leading-[1.75]">
+                {post.content.map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
 
-            <div className="mt-14 rounded-3xl border border-border bg-surface p-8 text-center">
-              <h3 className="font-display text-2xl font-bold">
-                Want us to build it with you?
-              </h3>
-              <p className="mx-auto mt-2 max-w-md text-muted">
-                Our team is ready to turn your idea into a product people love.
-              </p>
-              <Link href="/#contact" className="btn btn-accent mt-6">
-                Let&apos;s Talk <Icon.arrow width={18} />
-              </Link>
+              <div className="ink-field mt-16 rounded p-[clamp(2rem,4vw,3.5rem)]">
+                <h2 className="t-title text-[1.75rem]">
+                  Want us to build it with you?
+                </h2>
+                <p className="mt-2 max-w-md text-on-ink">
+                  Our team is ready to turn your idea into a product people
+                  love.
+                </p>
+                <Link href="/#contact" className="button button-invert mt-6">
+                  Let&apos;s Talk
+                </Link>
+              </div>
             </div>
           </div>
         </article>
 
-        {/* Related */}
-        <section className="border-t border-border bg-surface py-20">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <h2 className="font-display text-2xl font-bold tracking-tight">
-              More insights
-            </h2>
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
+        {related.length > 0 && (
+          <section className="wrap pb-[clamp(4.5rem,3rem+6vw,9rem)]">
+            <h2 className="t-h2">More insights</h2>
+            <div className="section-body grid gap-x-6 gap-y-11 md:grid-cols-3">
               {related.map((p) => (
-                <Link
-                  key={p.slug}
-                  href={`/blog/${p.slug}`}
-                  className="group card block overflow-hidden transition-all duration-400 hover:-translate-y-2 hover:shadow-[0_28px_60px_-30px_rgba(37,99,235,0.4)]"
-                >
-                  <div className="relative aspect-[16/10] overflow-hidden">
-                    <Image
-                      src={p.cover}
-                      alt={p.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                  </div>
-                  <div className="p-5">
-                    <div className="mono text-[11px] text-faint">
-                      {formatDate(p.date)}
-                    </div>
-                    <h3 className="mt-2 font-display text-base font-semibold leading-snug transition-colors group-hover:text-accent">
-                      {p.title}
-                    </h3>
-                  </div>
-                </Link>
+                <PostTile key={p.slug} post={p} as="h3" />
               ))}
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
       <Footer settings={settings} />
     </>

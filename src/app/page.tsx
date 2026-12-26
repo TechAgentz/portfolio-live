@@ -6,7 +6,6 @@ import Testimonials from "@/components/Testimonials";
 import Resources from "@/components/Resources";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-import ScrollProgress from "@/components/ScrollProgress";
 import {
   getProjects,
   getTestimonials,
@@ -33,10 +32,9 @@ export default async function Home() {
 
   return (
     <>
-      <ScrollProgress />
       <Navbar settings={settings} />
-      <main>
-        <Hero settings={settings} />
+      <main id="main" tabIndex={-1}>
+        <Hero settings={settings} projects={projects} />
         <Expertise groups={expertise} heading={sections.expertise} />
         <Projects items={projects} heading={sections.work} />
         <Testimonials items={testimonials} heading={sections.testimonials} />

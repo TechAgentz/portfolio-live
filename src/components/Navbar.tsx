@@ -1,23 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { site, type SiteSettings } from "@/data/site";
 import { Icon } from "./Icons";
+import SectionLink from "./SectionLink";
 
 /** Homepage sections that still exist, plus the standalone /blog page. */
 const links = [
-  { href: "/#top", label: "Overview", section: "top" },
-  { href: "/#expertise", label: "Services", section: "expertise" },
-  { href: "/#work", label: "Work", section: "work" },
-  { href: "/blog", label: "Insights", section: null },
+  { href: "/#top", label: "Overview" },
+  { href: "/#expertise", label: "Services" },
+  { href: "/#work", label: "Work" },
+  { href: "/blog", label: "Insights" },
 ];
-
-const SECTION_IDS = links
-  .map((l) => l.section)
-  .filter((s): s is string => Boolean(s));
 
 export default function Navbar({
   settings = site as SiteSettings,
@@ -25,22 +20,22 @@ export default function Navbar({
   settings?: SiteSettings;
 }) {
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState(SECTION_IDS[0]);
+  const [activeSection, setActiveSection] = useState("top");
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
     let frame = 0;
 
-    // rAF-throttled: reading rects every scroll event would thrash layout on
-    // the content-visibility sections.
+    // rAF-throttled so rects are read at most once per frame.
     const measure = () => {
       frame = 0;
       setScrolled(window.scrollY > 12);
-      let current = SECTION_IDS[0];
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 140) current = id;
+      // Every section counts, so a link goes quiet once its section is past.
+      let current = "top";
+      for (const el of document.querySelectorAll("main > section[id]")) {
+        if (el.getBoundingClientRect().top <= 140) current = el.id;
       }
       setActiveSection(current);
     };
@@ -59,121 +54,114 @@ export default function Navbar({
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    // The menu is phone-only, so close it when the screen outgrows it.
+    const wide = window.matchMedia("(min-width: 768px)");
+    const onWide = () => wide.matches && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
     return () => {
-      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
     };
   }, [open]);
 
   const onBlog = pathname?.startsWith("/blog") ?? false;
   const activeHref = onBlog ? "/blog" : `/#${activeSection}`;
+  const currentFor = (href: string) =>
+    href !== activeHref ? undefined : onBlog ? "page" : "location";
 
   return (
-    <motion.header
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4"
+    <header
+      // Tabbing past the last link would land behind the full-screen menu.
+      onBlur={(e) => {
+        if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          setOpen(false);
+      }}
+      className={`sticky top-0 z-50 border-b bg-background transition-colors ${
+        scrolled || open ? "border-border" : "border-transparent"
+      }`}
     >
-      {/* Floating capsule: dark translucent glass with a gradient hairline. */}
-      <div
-        className={`grad-border mx-auto flex w-full max-w-4xl items-center justify-between gap-2 rounded-full py-2 pl-2.5 pr-2.5 transition-all duration-300 sm:pl-3.5 ${
-          scrolled
-            ? "bg-surface/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_20px_50px_-24px_rgba(0,0,0,0.95)] backdrop-blur-2xl"
-            : "bg-surface/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_16px_44px_-26px_rgba(0,0,0,0.85)] backdrop-blur-xl"
-        }`}
-      >
-        <Link
+      <div className="wrap flex h-16 items-center justify-between gap-6 md:h-[72px]">
+        <SectionLink
           href="/#top"
-          className="group flex shrink-0 items-center gap-2.5 rounded-full pr-1"
+          onClick={() => setOpen(false)}
+          className="flex min-h-11 min-w-0 items-center gap-3"
         >
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[0.7rem] bg-[image:var(--grad-brand)] text-[0.72rem] font-bold tracking-tight text-white shadow-[0_8px_20px_-8px_var(--accent-glow)] transition-transform duration-300 group-hover:scale-105">
+          <span
+            aria-hidden
+            className="grid h-8 min-w-8 shrink-0 place-items-center rounded bg-accent px-1 text-sm font-semibold text-white"
+          >
             {settings.brandMark}
           </span>
-          <span className="font-display text-[0.95rem] font-bold tracking-tight text-white sm:text-base">
+          <span className="truncate text-lg font-semibold tracking-[-0.01em]">
             {settings.name}
           </span>
-        </Link>
+        </SectionLink>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {links.map((l) => {
-            const active = l.href === activeHref;
-            return (
-              <Link
+        <div className="hidden shrink-0 items-center gap-8 md:flex">
+          <nav aria-label="Primary" className="flex items-center gap-8">
+            {links.slice(1).map((l) => (
+              <SectionLink
                 key={l.href}
                 href={l.href}
-                aria-current={active ? "page" : undefined}
-                className={`relative rounded-full border px-4 py-2 text-sm font-medium transition-all duration-300 ${
-                  active
-                    ? "border-white/15 bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_22px_-12px_var(--accent-glow)]"
-                    : "border-transparent text-white/65 hover:bg-white/[0.06] hover:text-white"
-                }`}
+                aria-current={currentFor(l.href)}
+                className="nav-link"
               >
                 {l.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="hidden shrink-0 items-center lg:flex">
-          <Link
-            href="/#contact"
-            className="inline-flex items-center justify-center rounded-full bg-[image:var(--grad-brand)] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(99,102,241,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_16px_38px_-12px_rgba(139,92,246,0.85)]"
-          >
+              </SectionLink>
+            ))}
+          </nav>
+          <SectionLink href="/#contact" className="button button-line min-h-11">
             Contact Us
-          </Link>
+          </SectionLink>
         </div>
 
         <button
+          ref={toggleRef}
+          type="button"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:border-white/25 hover:bg-white/[0.18] lg:hidden"
+          className="-mr-2.5 grid h-11 w-11 shrink-0 cursor-pointer place-items-center md:hidden"
         >
-          {open ? <Icon.close width={18} /> : <Icon.menu width={18} />}
+          {open ? <Icon.close aria-hidden /> : <Icon.menu aria-hidden />}
         </button>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="mobile-menu"
-            id="mobile-nav"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25 }}
-            className="grad-border mx-auto mt-2 w-full max-w-4xl overflow-hidden rounded-3xl bg-surface/95 p-2.5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.95)] backdrop-blur-2xl lg:hidden"
+      {open && (
+        <div
+          id="mobile-nav"
+          className="wrap fixed inset-x-0 bottom-0 top-[65px] flex flex-col justify-between gap-8 overflow-y-auto bg-background pb-8 pt-4 md:hidden"
+        >
+          <nav aria-label="Primary" className="flex flex-col">
+            {links.map((l) => (
+              <SectionLink
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                aria-current={currentFor(l.href)}
+                className="nav-link min-h-14 text-[1.75rem] font-semibold tracking-[-0.02em]"
+              >
+                {l.label}
+              </SectionLink>
+            ))}
+          </nav>
+          <SectionLink
+            href="/#contact"
+            onClick={() => setOpen(false)}
+            className="button button-solid w-full"
           >
-            {links.map((l) => {
-              const active = l.href === activeHref;
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={`block rounded-2xl px-4 py-3 text-base font-medium transition-colors ${
-                    active
-                      ? "bg-white/10 text-white"
-                      : "text-white/70 hover:bg-white/[0.06] hover:text-white"
-                  }`}
-                >
-                  {l.label}
-                </Link>
-              );
-            })}
-            <Link
-              href="/#contact"
-              onClick={() => setOpen(false)}
-              className="btn btn-accent mt-2 w-full"
-            >
-              Contact Us
-            </Link>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.header>
+            Contact Us
+          </SectionLink>
+        </div>
+      )}
+    </header>
   );
 }

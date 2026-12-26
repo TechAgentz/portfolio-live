@@ -1,5 +1,3 @@
-import { Reveal } from "./Motion";
-
 function renderTitle(title: string, highlight?: string) {
   if (!highlight) return title;
   const i = title.indexOf(highlight);
@@ -7,7 +5,7 @@ function renderTitle(title: string, highlight?: string) {
   return (
     <>
       {title.slice(0, i)}
-      <span className="grad-text">{highlight}</span>
+      <span className="text-accent">{highlight}</span>
       {title.slice(i + highlight.length)}
     </>
   );
@@ -18,35 +16,34 @@ export default function SectionHeading({
   title,
   highlight,
   subtitle,
-  align = "center",
+  as: Heading = "h2",
+  tone,
 }: {
-  kicker: string;
+  kicker?: string;
   title: string;
   highlight?: string;
   subtitle?: string;
+  /** Accepted for compatibility; every heading is left aligned. */
   align?: "center" | "left";
+  as?: "h1" | "h2";
+  /** `ink` when the heading sits on a cobalt field. */
+  tone?: "ink";
 }) {
-  const isCenter = align === "center";
+  const ink = tone === "ink";
   return (
-    <div
-      className={
-        isCenter ? "mx-auto max-w-2xl text-center" : "max-w-2xl text-left"
-      }
-    >
-      <Reveal direction="up">
-        <span className={`kicker ${isCenter ? "justify-center" : ""}`}>
-          {kicker}
-        </span>
-      </Reveal>
-      <Reveal direction="up" delay={0.08}>
-        <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-          {renderTitle(title, highlight)}
-        </h2>
-      </Reveal>
-      {subtitle && (
-        <Reveal direction="up" delay={0.16}>
-          <p className="mt-4 text-lg leading-relaxed text-muted">{subtitle}</p>
-        </Reveal>
+    <div className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-6">
+      <Heading className="t-h2 lg:col-span-7">
+        {ink ? title : renderTitle(title, highlight)}
+      </Heading>
+      {(kicker || subtitle) && (
+        <div className="lg:col-span-5">
+          {kicker && <p className="text-[1.0625rem] font-semibold">{kicker}</p>}
+          {subtitle && (
+            <p className={`t-lead ${ink ? "text-on-ink" : "text-muted"}`}>
+              {subtitle}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

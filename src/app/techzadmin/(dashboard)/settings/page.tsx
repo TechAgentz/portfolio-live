@@ -42,9 +42,9 @@ export default async function SettingsPage() {
             <Field label="Brand mark" name="brandMark" defaultValue={v.brandMark} hint="Short initials, e.g. TA" />
           </div>
           <Field label="Tagline" name="tagline" defaultValue={v.tagline} />
-          <Textarea label="Hero headline" name="headline" defaultValue={v.headline} rows={2} hint="Words 'Exceptional' and 'Digital' get the gradient highlight." />
+          <Textarea label="Hero headline" name="headline" defaultValue={v.headline} rows={2} />
           <Textarea label="Hero intro" name="intro" defaultValue={v.intro} rows={3} />
-          <Field label="Hero badge" name="heroBadge" defaultValue={v.heroBadge} hint="The pill text above the headline." />
+          <Field label="Hero badge" name="heroBadge" defaultValue={v.heroBadge} hint="Not shown in the current design." />
           <ImageField
             label="Hero background image"
             name="heroImage"

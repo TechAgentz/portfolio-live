@@ -183,7 +183,7 @@ export function ExpertiseForm({ record, action }: { record?: ExpertiseRow; actio
         {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Title" name="title" defaultValue={record?.title} required />
-          <Field label="Icon" name="icon" defaultValue={record?.icon} hint="code, server, smartphone, cloud, sparkles, palette" />
+          <Field label="Icon" name="icon" defaultValue={record?.icon} hint="Not shown in the current design. code, server, smartphone, cloud, sparkles, palette" />
         </div>
         <Textarea label="Skills" name="skills" defaultValue={skills} rows={5} hint="One per line: name | level  (e.g. React & Next.js | 98)" />
         <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? 0} />

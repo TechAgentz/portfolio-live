@@ -1,16 +1,31 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, DM_Sans, JetBrains_Mono } from "next/font/google";
+import {
+  DM_Sans,
+  JetBrains_Mono,
+  Mona_Sans,
+  Space_Grotesk,
+} from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { site } from "@/data/site";
-import WelcomeIntro from "@/components/WelcomeIntro";
 
+// The public site is set in Mona Sans; the width axis is used for headings.
+const monaSans = Mona_Sans({
+  variable: "--font-mona",
+  subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
+});
+
+// The remaining families are only used by the admin panel, so they are not
+// preloaded on public pages.
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: false,
 });
 
 const dmSans = DM_Sans({
@@ -18,6 +33,7 @@ const dmSans = DM_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: false,
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -25,6 +41,7 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
+  preload: false,
 });
 
 const siteUrl = "https://www.techagentz.online";
@@ -74,8 +91,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-  themeColor: "#06060f",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 const orgJsonLd = {
@@ -104,13 +121,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${dmSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${monaSans.variable} ${spaceGrotesk.variable} ${dmSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <a href="#top" className="skip-link">
+        <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <WelcomeIntro />
         {children}
         <Analytics />
         <SpeedInsights />

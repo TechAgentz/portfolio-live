@@ -32,7 +32,7 @@ export default async function SectionsPage() {
               <div className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Kicker (small label)" name={`${key}__kicker`} defaultValue={v.kicker} />
-                  <Field label="Highlighted words" name={`${key}__highlight`} defaultValue={v.highlight} hint="A substring of the title shown in the blue gradient." />
+                  <Field label="Highlighted words" name={`${key}__highlight`} defaultValue={v.highlight} hint="A substring of the title shown in blue. Not used for Expertise or Contact." />
                 </div>
                 <Field label="Title" name={`${key}__title`} defaultValue={v.title} />
                 <Textarea label="Subtitle" name={`${key}__subtitle`} defaultValue={v.subtitle} rows={2} />

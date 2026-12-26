@@ -1,44 +1,52 @@
 @import "tailwindcss";
 
 /* ==================================================================
-   TechAgents — deep-space dark theme: near-black navy canvas, glass
-   panels, and blue→violet neon accents. Public site runs on these
-   tokens; the admin panel opts back into light via `.theme-light`.
+   TechAgents: "One Ink".
+   White page, near-black navy text, a single cobalt. Every other colour
+   on the public site belongs to the work itself: project images rest in
+   cobalt ink and turn full colour when they have the visitor's attention.
+
+   The admin panel (`.theme-light`) keeps its own palette, fonts and
+   buttons. Public UI uses the classes in the "Public site" layer below.
 ================================================================== */
 :root {
-  --background: #06060f;
-  --surface: #0b0b18;
-  --surface-2: #121223;
-  --elevated: #101020;
+  --background: #ffffff;
+  --surface: #eef1f9;
+  --surface-2: #e6eaf5;
+  --paper: #e6eaf5; /* ground behind project images */
+  --elevated: #ffffff;
 
-  --foreground: #eef1f8;
-  --muted: #a2abc2;
-  --faint: #6d7590;
+  --foreground: #0c1330;
+  --muted: #4b5475;
+  --faint: #5f6888; /* input placeholders only */
 
-  --border: #1e1f33;
-  --border-strong: #2c2d47;
+  --border: #d5dbeb; /* decorative */
+  --border-strong: #737da0; /* control outlines, 3:1 or better */
 
-  /* Blue → violet neon accent system */
-  --accent: #3b82f6;
-  --accent-dim: #2563eb;
-  --accent-bright: #60a5fa;
-  --accent-soft: rgba(59, 130, 246, 0.12);
+  --accent: #1733b0;
+  --accent-dim: #10248a;
+  --accent-bright: #1733b0;
+  --accent-soft: #e6eaf5;
   --accent-ink: #ffffff;
-  --accent-glow: rgba(59, 130, 246, 0.35);
-  --violet: #8b5cf6;
-  --violet-bright: #a78bfa;
-  --cyan: #22d3ee;
+  --accent-glow: transparent;
+  --on-ink: #c9d2f2; /* secondary text on cobalt */
 
-  /* Signature gradient used on primary buttons and highlights */
-  --grad-brand: linear-gradient(120deg, #3b82f6 0%, #6366f1 55%, #8b5cf6 100%);
+  /* Kept so the theme map and currently unrendered sections still resolve. */
+  --violet: #1733b0;
+  --violet-bright: #1733b0;
+  --cyan: #1733b0;
+  --grad-brand: linear-gradient(#1733b0, #1733b0);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
 
-  --ring: rgba(96, 165, 250, 0.4);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, 0.75);
-  --shadow-lg: 0 28px 70px -28px rgba(59, 130, 246, 0.45);
-  --shadow-xl: 0 40px 90px -32px rgba(0, 0, 0, 0.85);
-
+  --ring: rgba(23, 51, 176, 0.35);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --ff-sans: var(--font-mona);
+  --ff-display: var(--font-mona);
+  --ff-mono: var(--font-jetbrains-mono);
 }
 
 /* The admin panel keeps the light palette — its surfaces are hardcoded
@@ -48,6 +56,19 @@
    would not override. */
 .theme-light {
   color: var(--foreground);
+  color-scheme: dark;
+  --ff-sans: var(--font-dm-sans);
+  --ff-display: var(--font-space-grotesk);
+  font-family: var(--ff-sans), system-ui, sans-serif;
+
+  --accent-ink: #ffffff;
+  --violet: #8b5cf6;
+  --violet-bright: #a78bfa;
+  --cyan: #22d3ee;
+  --grad-brand: linear-gradient(120deg, #3b82f6 0%, #6366f1 55%, #8b5cf6 100%);
+  --ring: rgba(96, 165, 250, 0.4);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
   --background: #eef2f8;
   --surface: #f4f7fb;
   --surface-2: #e9eef6;
@@ -81,6 +102,8 @@
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-border: var(--border);
+  --color-paper: var(--paper);
+  --color-on-ink: var(--on-ink);
   --color-accent: var(--accent);
   --color-accent-dim: var(--accent-dim);
   --color-accent-bright: var(--accent-bright);
@@ -90,67 +113,61 @@
   --color-violet-bright: var(--violet-bright);
   --color-cyan-neon: var(--cyan);
 
-  --font-sans: var(--font-dm-sans);
-  --font-display: var(--font-space-grotesk);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-sans: var(--ff-sans);
+  --font-display: var(--ff-display);
+  --font-mono: var(--ff-mono);
 }
 
-* {
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+}
+/* Unlayered on purpose: the admin was built with this winning over
+   border-colour utilities. */
+:where(.theme-light, .theme-light *) {
   border-color: var(--border);
 }
 
 html {
+  background: var(--background);
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
-  overflow-x: hidden;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+  scroll-padding-top: 64px; /* header height */
 }
-html::-webkit-scrollbar {
-  display: none; /* Chrome/Safari/Edge */
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 72px;
+  }
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--ff-sans), system-ui, sans-serif;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
 }
 
-/* Ambient deep-space wash: two soft colour clouds fixed behind the page so
-   every section sits on the same gradient rather than a flat black. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 50% at 15% 0%, rgba(99, 102, 241, 0.18), transparent 70%),
-    radial-gradient(55% 45% at 85% 12%, rgba(139, 92, 246, 0.16), transparent 70%),
-    radial-gradient(70% 60% at 50% 100%, rgba(37, 99, 235, 0.12), transparent 70%);
+/* Admin pages keep the page chrome they had before the public redesign. */
+html:has(.theme-light) {
+  background: #06060f;
+  scroll-padding-top: 6rem;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-.theme-light body::before,
-body.theme-light::before {
+html:has(.theme-light)::-webkit-scrollbar {
   display: none;
 }
-
-/* Starfield — two tiled dot layers at different scales, masked so the
-   density falls off rather than ending in a hard edge. */
-.starfield {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.5), transparent),
-    radial-gradient(1px 1px at 70% 65%, rgba(255, 255, 255, 0.4), transparent),
-    radial-gradient(1.5px 1.5px at 45% 15%, rgba(167, 139, 250, 0.5), transparent),
-    radial-gradient(1px 1px at 88% 22%, rgba(96, 165, 250, 0.45), transparent),
-    radial-gradient(1px 1px at 12% 78%, rgba(255, 255, 255, 0.35), transparent);
-  background-size: 340px 340px, 260px 260px, 420px 420px, 300px 300px, 380px 380px;
-  opacity: 0.7;
+html:has(.theme-light) body {
+  background: #06060f;
+  line-height: 1.5;
+  overflow-x: hidden;
 }
 
 main {
@@ -161,8 +178,23 @@ main {
   background: var(--accent);
   color: var(--accent-ink);
 }
+.ink-field ::selection {
+  background: #ffffff;
+  color: var(--accent);
+}
 
 :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+:where(.ink-field) :focus-visible {
+  outline-color: #ffffff;
+}
+/* Programmatic focus targets (skip link, "Start a similar project"). */
+:where(main, h2, h3)[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+:where(.theme-light) :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 6px;
@@ -189,40 +221,15 @@ main {
    Typography helpers
 ------------------------------------------------------------------ */
 .font-display {
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--ff-display), system-ui, sans-serif;
 }
 .mono {
-  font-family: var(--font-mono), monospace;
-}
-
-.kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--accent);
-}
-.kicker::before {
-  content: "";
-  width: 1.6rem;
-  height: 1px;
-  background: var(--accent);
-  opacity: 0.6;
-}
-
-.grad-text {
-  background: linear-gradient(120deg, var(--accent-dim), var(--accent-bright) 55%, #60a5fa);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-family: var(--ff-mono), monospace;
 }
 
 /* ------------------------------------------------------------------
-   Buttons
+   Buttons: ADMIN ONLY. The public site uses .button (see below), so
+   changes to one can never leak into the other.
 ------------------------------------------------------------------ */
 .btn {
   display: inline-flex;
@@ -323,118 +330,6 @@ main {
   backdrop-filter: none;
 }
 
-.tag {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.7rem;
-  color: var(--muted);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
-  padding: 0.32rem 0.75rem;
-  white-space: nowrap;
-  background: rgba(255, 255, 255, 0.05);
-  transition: all 0.25s var(--ease);
-}
-.tag:hover {
-  border-color: var(--accent-bright);
-  color: var(--accent-bright);
-  background: var(--accent-soft);
-  transform: translateY(-1px);
-}
-.theme-light .tag {
-  background: var(--surface);
-  border-color: var(--border);
-}
-
-/* ------------------------------------------------------------------
-   Decorative background elements
------------------------------------------------------------------- */
-.grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 75%);
-}
-
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.5;
-  pointer-events: none;
-}
-
-/* Neon halo behind a focal element (icon tiles, feature art). */
-.glow-ring {
-  position: relative;
-}
-.glow-ring::after {
-  content: "";
-  position: absolute;
-  inset: -35%;
-  border-radius: inherit;
-  background: radial-gradient(circle, var(--accent-glow), transparent 68%);
-  filter: blur(18px);
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* Gradient hairline border via mask — used on the nav pill and feature cards. */
-.grad-border {
-  position: relative;
-}
-.grad-border::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    130deg,
-    rgba(96, 165, 250, 0.6),
-    rgba(139, 92, 246, 0.35) 45%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-.section-line {
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--border-strong), transparent);
-}
-
-/* Floating decorative shapes */
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-18px) rotate(6deg); }
-}
-.animate-float { animation: float 7s ease-in-out infinite; }
-.animate-float-slow { animation: float 11s ease-in-out infinite; }
-
-@keyframes spin-slow {
-  to { transform: rotate(360deg); }
-}
-.animate-spin-slow { animation: spin-slow 24s linear infinite; }
-
-/* Marquee for logos / expertise */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee { animation: marquee 32s linear infinite; }
-.marquee:hover { animation-play-state: paused; }
-
-/* Aurora shimmer on gradient headline underline */
-@keyframes shimmer {
-  from { background-position: 0% 50%; }
-  to { background-position: 200% 50%; }
-}
-
 /* Skip rendering work for off-screen sections (long-page perf win).
    contain-intrinsic-size keeps the scrollbar stable before they render. */
 .cv-auto {
@@ -442,52 +337,1105 @@ main {
   contain-intrinsic-size: auto 700px;
 }
 
-/* Scrollbar hide utility */
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+/* ==================================================================
+   Public site
+================================================================== */
+@layer components {
+  /* ---- Type ---- */
+  .t-h1,
+  .t-h2 {
+    font-weight: 600;
+    font-stretch: 112%;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .t-h1 {
+    max-width: 20ch;
+    font-size: clamp(2.5rem, 1.35rem + 4.9vw, 5.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+  .t-h1-long {
+    max-width: 26ch;
+    font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.25rem);
+    line-height: 1.06;
+  }
+  .t-h2 {
+    max-width: 20ch;
+    font-size: clamp(2rem, 1.55rem + 1.9vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+  .t-title {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+  }
+  .t-lead {
+    max-width: 60ch;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .t-quote {
+    max-width: 32ch;
+    font-size: clamp(1.375rem, 1rem + 1.6vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+  .t-quote-long {
+    max-width: 56ch;
+    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+    line-height: 1.5;
+  }
+  .t-small {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
 
-/* Mobile-only horizontal swipe row. On small screens a card grid becomes a
-   snap-scrolling carousel (cards peek at the edge so it's clearly swipeable);
-   from `sm` up it falls back to the normal grid classes on the element. */
-@media (max-width: 639px) {
-  .swipe-row {
+  /* ---- Layout ---- */
+  .wrap {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 2.8vw, 2.5rem);
+  }
+  .section {
+    padding-block: clamp(4.5rem, 3rem + 6vw, 9rem);
+  }
+  .section-body {
+    margin-top: clamp(2.25rem, 4vw, 3.5rem);
+  }
+  .ink-field {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  /* ---- Buttons and links ---- */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 8px 22px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .button:disabled {
+    cursor: progress;
+  }
+  .button-solid {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .button-solid:hover {
+    background: var(--accent-dim);
+  }
+  .button-line {
+    background: #ffffff;
+    border-color: var(--border-strong);
+    color: var(--foreground);
+  }
+  .button-line:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .button-invert {
+    background: #ffffff;
+    color: var(--accent);
+  }
+  .button-invert:hover {
+    background: var(--paper);
+  }
+  .button-square {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    cursor: pointer;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* ---- Navigation ---- */
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 8px;
+    transition:
+      color 0.2s var(--ease),
+      text-decoration-color 0.2s var(--ease);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current] {
+    color: var(--accent);
+  }
+  .nav-link[aria-current] {
+    text-decoration-color: currentColor;
+  }
+
+  /* ---- Plate: an image printed in cobalt ink, full colour when awake.
+     Blend, filter and transform must all sit on .plate-media: a transform on
+     a wrapper in between would isolate the image and break the multiply. ---- */
+  .plate {
+    --p: 0 0;
+    --o: 0 0;
+    --z: 1.7;
+    position: relative;
+    display: block;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 4px;
+    background: var(--paper);
+    transition: background-color 0.35s var(--ease);
+  }
+  .plate[data-kind="photo"] {
+    --p: 50% 50%;
+    --o: 50% 50%;
+    --z: 1;
+  }
+  .plate[data-kind="ui"][data-zoom="false"] {
+    --z: 1.02;
+  }
+  .plate[data-kind="empty"] {
+    background: var(--accent);
+  }
+  .plate-media {
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: multiply;
+    filter: grayscale(1) contrast(1.05);
+    transform: scale(var(--z));
+    transform-origin: var(--o);
+    transition: filter 0.35s var(--ease);
+  }
+  .plate-media img {
+    object-fit: cover;
+    object-position: var(--p);
+  }
+  .plate::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    transition: opacity 0.35s var(--ease);
+  }
+  .plate[data-kind="empty"]::after {
+    display: none;
+  }
+  /* Keeps the edge of a white screenshot visible on the white page. */
+  .plate::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 1px solid rgb(12 19 48 / 0.14);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .plate[data-awake="true"],
+  .tile:has(:focus-visible) .plate:not([data-kind="empty"]) {
+    background: #ffffff;
+  }
+  .plate[data-awake="true"] .plate-media,
+  .tile:has(:focus-visible) .plate-media {
+    filter: grayscale(0) contrast(1);
+  }
+  .plate[data-awake="true"]::after,
+  .tile:has(:focus-visible) .plate::after {
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .tile:hover .plate:not([data-kind="empty"]) {
+      background: #ffffff;
+    }
+    .tile:hover .plate-media {
+      filter: grayscale(0) contrast(1);
+    }
+    .tile:hover .plate::after {
+      opacity: 0;
+    }
+  }
+  @media (min-width: 768px) {
+    .plate[data-kind="ui"][data-zoom="true"] {
+      --z: 1.25;
+    }
+  }
+
+  /* ---- Tile: a plate plus its title. The title's control covers the tile. */
+  .tile {
+    position: relative;
+    min-width: 0;
+  }
+  .tile-hit {
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.2s var(--ease);
+  }
+  .tile-hit::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+  }
+  .tile:hover .tile-hit {
+    color: var(--accent);
+  }
+  .tile-plate {
+    aspect-ratio: 3 / 2;
+  }
+
+  /* ---- Hero strip ---- */
+  .strip {
+    --strip-h: clamp(220px, 34svh, 280px);
     display: flex;
-    gap: 1rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scroll-padding-left: 1.25rem;
-    /* bleed to the screen edges so the last card can scroll fully in */
-    margin-inline: -1.25rem;
-    padding-inline: 1.25rem;
-    padding-bottom: 1rem;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+    gap: 4px;
+    height: var(--strip-h);
   }
-  .swipe-row::-webkit-scrollbar { display: none; }
-  .swipe-row > * {
-    flex: 0 0 82%;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
+  .strip-window {
+    flex: 1 1 0;
+    min-width: 44px;
+    height: 100%;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: flex-grow 0.5s var(--ease);
+  }
+  .strip-window[data-open="true"] {
+    flex-grow: 4;
+  }
+  .strip .plate {
+    height: 100%;
+  }
+  /* Images keep their size while windows widen, so nothing rescales. */
+  .strip .plate-media {
+    inset: 0 auto auto 0;
+    width: calc(var(--strip-h) * 2.2);
+    min-width: calc(100% / (1 - var(--x, 0)));
+    height: 100%;
+    transform: translateX(calc(var(--x, 0) * -100%));
+  }
+  .strip .plate[data-kind="photo"] .plate-media {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  @media (max-width: 767px) {
+    .strip-window[data-s="false"] {
+      display: none;
+    }
+  }
+  @media (min-width: 768px) {
+    .strip {
+      --strip-h: clamp(260px, 38svh, 360px);
+      gap: 6px;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .strip-window[data-m="false"] {
+      display: none;
+    }
+  }
+  @media (min-width: 1024px) {
+    .strip {
+      --strip-h: clamp(280px, 46svh, 480px);
+    }
+    .strip-window[data-l="false"] {
+      display: none;
+    }
+    .strip-window[data-open="true"] {
+      flex-grow: 6;
+    }
+  }
+
+  /* ---- Work: the stack ----
+     Full-width sheets that pile up. Each has two faces: cobalt ink below, the
+     finished sheet above, uncovered by a slanted edge as the sheet lands. */
+  .stack,
+  .prows {
+    --gutter: clamp(1.25rem, 2.8vw, 2.5rem);
+    /* Lines full-width children up with .wrap. Only for padding and width. */
+    --edge: max(var(--gutter), calc(50% - 720px + var(--gutter)));
+  }
+  .stack {
+    --head: 65px;
+    --tab: clamp(44px, 6.2svh, 48px); /* what a covered sheet leaves showing */
+  }
+  /* All sheets end on the bottom of the screen, so the pile leaves as one. */
+  .sheet {
+    --top: calc(var(--head) + var(--i) * var(--tab));
+    position: sticky;
+    top: var(--top);
+    height: calc(100lvh - var(--top));
+    overflow: hidden;
+    background: var(--accent);
+  }
+  .sheet-hit {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    cursor: pointer;
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--accent);
+  }
+  .face-ink {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .face-live {
+    background: var(--surface);
+    border-color: var(--border-strong);
+  }
+  .sheet:last-child .face-live {
+    border-bottom: 1px solid var(--border-strong);
+  }
+  /* The slanted window the finished face is seen through; ProjectSheets.tsx
+     slides it. The wider left side keeps its left edge off screen. */
+  .sheet-window {
+    position: absolute;
+    inset: 0 0 0 -30vw;
+  }
+  .sheet-window .face-live {
+    left: 30vw;
+  }
+  .sheet[data-moving="true"] :is(.sheet-window, .face) {
+    will-change: transform;
+  }
+  .sheet[data-covered="true"] .sheet-window {
+    transition: opacity 0.2s var(--ease);
+  }
+  .stack[data-live] .sheet[data-covered="true"] .shot,
+  .stack[data-live] .sheet[data-covered="true"] .face-ink .sheet-body {
+    visibility: hidden;
+  }
+
+  .sheet-tab {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    height: var(--tab);
+    padding-inline: var(--edge);
+    white-space: nowrap;
+  }
+  .sheet-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: min(calc(var(--tab) * 0.56), 6.1vw);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+  .sheet-meta {
+    display: none;
+    flex: 0 100 auto;
+    min-width: 0;
+    max-width: 42%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 1.0625rem;
+  }
+
+  .sheet-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    container: sheet / size;
+  }
+  .sheet-split {
+    display: flex;
+    flex: 1;
+    flex-direction: column-reverse;
+    min-width: 0;
+  }
+  .sheet-copy {
+    display: grid;
+    flex: none;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 16px;
+    align-items: center;
+    padding: 16px var(--edge) calc(12px + 100lvh - 100svh);
+  }
+  .sheet-figure {
+    max-width: 52cqi;
+    color: var(--accent);
+    font-size: clamp(2.25rem, calc(48cqi / (var(--n) * 0.62)), 5.5rem);
+    font-weight: 600;
+    font-stretch: 112%;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+  .sheet-label {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .sheet-cat,
+  .sheet-summary {
+    grid-column: 1 / -1;
+    color: var(--muted);
+  }
+  .sheet-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    text-wrap: pretty;
+  }
+  .sheet-go {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+  .face-ink .sheet-figure {
+    color: #ffffff;
+  }
+  .face-ink :is(.sheet-cat, .sheet-summary, .sheet-meta) {
+    color: var(--on-ink);
+  }
+  .face-live .sheet-meta {
+    color: var(--muted);
+  }
+  .face[data-figure="false"] .sheet-summary {
+    color: inherit;
+    font-weight: 600;
+  }
+  @container sheet (max-height: 440px) {
+    .sheet-copy .sheet-go {
+      display: none;
+    }
+  }
+  @container sheet (max-height: 300px) {
+    .sheet-copy .sheet-cat {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .stack {
+      --head: 73px;
+      --tab: clamp(44px, 7.2svh, 66px);
+    }
+    .sheet-title {
+      font-size: clamp(1.25rem, calc(var(--tab) * 0.56), 2.375rem);
+      font-stretch: 112%;
+    }
+    .sheet-figure {
+      font-size: clamp(2.25rem, calc(48cqi / (var(--n) * 0.62)), 8rem);
+    }
+  }
+  @media (min-width: 1024px) {
+    .sheet-meta {
+      display: block;
+    }
+  }
+
+  /* Stacked: phones and portrait tablets. */
+  @media (max-width: 767px), (max-aspect-ratio: 1/1) {
+    .face[data-figure="true"] .sheet-summary {
+      display: none;
+    }
+    .sheet-split .shot-live {
+      border-bottom: 1px solid var(--border);
+    }
+  }
+
+  /* Side by side: copy left, picture out to the right edge of the screen. */
+  @media (min-width: 768px) and (min-aspect-ratio: 1/1) {
+    .sheet-split {
+      flex-direction: row;
+    }
+    .sheet-copy {
+      --col: min(33vw, 540px);
+      grid-template-rows: auto auto auto 1fr auto;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      align-items: start;
+      width: calc(var(--edge) + var(--col));
+      padding: clamp(16px, 4cqh, 36px) 3vw clamp(12px, 3cqh, 28px) var(--edge);
+    }
+    .sheet-figure {
+      max-width: none;
+      margin-left: -0.03em;
+      font-size: clamp(
+        2.5rem,
+        min(calc((var(--col) - 3vw) / (var(--n) * 0.6)), 34cqh),
+        16rem
+      );
+    }
+    .sheet-label {
+      max-width: 24ch;
+      margin-top: clamp(8px, 2.4cqh, 20px);
+      -webkit-line-clamp: 4;
+      font-size: 1.375rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    .sheet-cat {
+      margin-top: 8px;
+    }
+    .sheet-summary {
+      grid-row: 4;
+      align-self: end;
+      max-width: 44ch;
+      -webkit-line-clamp: 5;
+    }
+    .sheet-go,
+    .sheet-copy .sheet-go {
+      display: flex;
+      grid-row: 5;
+      margin-top: 8px;
+    }
+    .face[data-figure="false"] .sheet-summary {
+      grid-row: 1;
+      align-self: start;
+      -webkit-line-clamp: 7;
+      font-size: 1.375rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+    .sheet-copy + .shot-live {
+      border-left: 1px solid var(--border);
+    }
+    @container sheet (max-height: 570px) {
+      .face[data-figure="true"] .sheet-summary {
+        -webkit-line-clamp: 4;
+      }
+    }
+    @container sheet (max-height: 500px) {
+      .face[data-figure="true"] .sheet-summary {
+        -webkit-line-clamp: 3;
+      }
+    }
+    @container sheet (max-height: 450px) {
+      .face[data-figure="true"] .sheet-summary {
+        display: none;
+      }
+    }
+  }
+  /* The title strip already shows it here. */
+  @media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+    .sheet-cat {
+      display: none;
+    }
+  }
+
+  /* One layer of a project picture. */
+  .shot {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: #ffffff;
+  }
+  .shot img {
+    object-fit: cover;
+    object-position: var(--p, 0 0);
+    transform: scale(var(--z, 1.02));
+    transform-origin: var(--o, 0 0);
+  }
+  .shot[data-photo="true"] {
+    --p: 50% 50%;
+    --o: 50% 50%;
+    --z: 1;
+  }
+  .shot-ink {
+    background: var(--accent);
+  }
+  .shot-ink img {
+    opacity: 0;
+  }
+  .shot-ink[data-tone="straight"] img {
+    opacity: 1;
+    filter: grayscale(1) contrast(1.1);
+  }
+  .shot-ink[data-tone="negative"] img {
+    opacity: 1;
+    filter: grayscale(1) invert(1) contrast(1.35) brightness(1.25);
+  }
+  .shot-ink::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    mix-blend-mode: screen;
+  }
+  /* Flat cobalt until the picture has arrived and its tone is known. */
+  .shot-ink:not([data-tone])::after {
+    display: none;
+  }
+  .shot[data-empty="true"] {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .sheet-poster {
+    position: absolute;
+    inset: auto 0 0;
+    padding: clamp(16px, 3vw, 40px) var(--gutter)
+      calc(clamp(16px, 3vw, 40px) + 100lvh - 100svh);
+  }
+  .face[data-bare="true"] .sheet-poster {
+    padding-inline: var(--edge);
+  }
+  .sheet-poster-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    padding-bottom: 0.12em;
+    font-size: clamp(2rem, 6.4vw, 6rem);
+    font-weight: 600;
+    font-stretch: 112%;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+
+  /* ---- Work: every other project, one line each ---- */
+  .prow {
+    position: relative;
+    border-top: 1px solid var(--border-strong);
+    background: #ffffff;
+  }
+  .prow:last-child {
+    border-bottom: 1px solid var(--border-strong);
+  }
+  /* The last sheet has already drawn the line between them. */
+  .stack + .prows .prow:first-child {
+    border-top: 0;
+  }
+  .prow-in {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 104px;
+    gap: 2px 16px;
+    align-items: center;
+    min-height: 98px;
+    padding: 14px var(--edge);
+  }
+  .prow-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .prow-hit {
+    text-align: left;
+    cursor: pointer;
+  }
+  .prow-hit::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+  .prow-meta {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .prow-figure,
+  .prow-flood {
+    display: none;
+  }
+  .prow-thumb {
+    position: relative;
+    height: 69px;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .prow-thumb .shot {
+    position: absolute;
+    inset: 0;
+  }
+  .prow-thumb .shot[data-photo="false"] {
+    --z: 1.7;
+  }
+  .prow-thumb .shot-live {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.5s var(--ease);
+  }
+  @media (hover: none), (max-width: 767px) {
+    .prow[data-awake="true"] .shot-live {
+      clip-path: inset(0);
+    }
+  }
+  @media (min-width: 768px) {
+    .prow-in {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 0 1.5rem;
+      min-height: 104px;
+    }
+    .prow-main {
+      grid-column: 1 / 7;
+    }
+    .prow-main,
+    .prow-figure {
+      z-index: 1;
+    }
+    .prow-title {
+      font-size: clamp(1.5rem, 2.3vw, 2rem);
+      font-stretch: 112%;
+      letter-spacing: -0.025em;
+    }
+    .prow-meta {
+      font-size: 1rem;
+    }
+    .prow-figure {
+      display: block;
+      grid-column: 7 / 10;
+      line-height: 1.4;
+    }
+    .prow-figure b {
+      display: block;
+      color: var(--accent);
+      font-size: 1.375rem;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+    .prow-figure span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+    .prow :is(.prow-title, .prow-meta, .prow-figure b, .prow-figure span) {
+      transition: color 0.2s var(--ease);
+    }
+    /* Always a full 3:2 picture; at rest only its middle band shows. The
+       pointer passes through it, so what is lit is always what a click opens. */
+    .prow-thumb {
+      z-index: 2;
+      grid-row: 1;
+      grid-column: 10 / 13;
+      height: auto;
+      margin-block: -200px;
+      aspect-ratio: 3 / 2;
+      container-type: size;
+      clip-path: inset(calc(50% - 36px) 0 round 4px);
+      pointer-events: none;
+      transition: clip-path 0.5s var(--ease);
+    }
+    /* Interfaces show their top edge in the band and slide up as it opens. */
+    .prow-thumb .shot[data-photo="false"] {
+      transform: translateY(calc(50cqh - 36px));
+      transition:
+        transform 0.5s var(--ease),
+        clip-path 0.5s var(--ease);
+    }
+    .prow-flood {
+      position: absolute;
+      inset: -1px 0;
+      display: block;
+      background: var(--accent);
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.45s var(--ease);
+    }
+    .prow:has(:focus-visible) {
+      z-index: 4;
+    }
+    .prow:has(:focus-visible) :is(.prow-title, .prow-figure b) {
+      color: #ffffff;
+    }
+    .prow:has(:focus-visible) :is(.prow-meta, .prow-figure span) {
+      color: var(--on-ink);
+    }
+    .prow:has(:focus-visible) :is(.prow-flood, .shot-live) {
+      clip-path: inset(0);
+    }
+    .prow:has(:focus-visible) .prow-thumb {
+      clip-path: inset(0 round 4px);
+    }
+    .prow:has(:focus-visible) .prow-thumb .shot {
+      transform: none;
+    }
+  }
+  @media (min-width: 768px) and (hover: hover) {
+    .prow:hover {
+      z-index: 4;
+    }
+    .prow:hover :is(.prow-title, .prow-figure b) {
+      color: #ffffff;
+    }
+    .prow:hover :is(.prow-meta, .prow-figure span) {
+      color: var(--on-ink);
+    }
+    .prow:hover :is(.prow-flood, .shot-live) {
+      clip-path: inset(0);
+    }
+    .prow:hover .prow-thumb {
+      clip-path: inset(0 round 4px);
+    }
+    .prow:hover .prow-thumb .shot {
+      transform: none;
+    }
+  }
+  @media (hover: hover) {
+    .face-live .shot img {
+      transition: transform 0.8s var(--ease);
+    }
+    .sheet:hover .face-live .shot img {
+      transform: scale(calc(var(--z, 1.02) * 1.035));
+    }
+    .sheet:hover .sheet-go {
+      text-decoration-thickness: 2px;
+    }
+    .sheet:hover .face-live .sheet-copy .sheet-go {
+      color: var(--accent);
+    }
+    /* A covered title runs back to ink under the pointer. */
+    .sheet[data-covered="true"]:hover .sheet-window {
+      opacity: 0;
+    }
+  }
+  .sheet[data-covered="true"]:active .sheet-window {
+    opacity: 0;
+  }
+
+  /* Too short to pile up, or motion not wanted: finished sheets in a column. */
+  @media (max-height: 479px), (prefers-reduced-motion: reduce) {
+    .face-ink {
+      display: none;
+    }
+    .sheet {
+      position: relative;
+      top: auto;
+      height: max(420px, min(78svh, 640px));
+    }
+    .sheet-copy {
+      padding-bottom: 16px;
+    }
+    .stack[data-live] .sheet[data-covered="true"] .shot {
+      visibility: visible;
+    }
+    .sheet[data-covered="true"] .sheet-window {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Case-study dialog ---- */
+  .case {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #ffffff;
+    color: var(--foreground);
+  }
+  .case[open] {
+    animation: case-in 0.22s var(--ease);
+  }
+  .case::backdrop {
+    background: rgba(12, 19, 48, 0.72);
+  }
+  .case-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1568 / 709; /* reserved up front, so text never jumps */
+    max-height: 62vh;
+    object-fit: cover;
+    object-position: 0 0;
+    border-bottom: 1px solid var(--border);
+  }
+  @media (min-width: 768px) {
+    .case {
+      width: min(1080px, 100vw - 64px);
+      height: fit-content;
+      max-height: calc(100dvh - 64px);
+      margin: auto;
+      border-radius: 6px;
+    }
+  }
+  @keyframes case-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  /* ---- Forms ---- */
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: #ffffff;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .field::placeholder {
+    color: var(--faint);
+    opacity: 1;
+  }
+  .choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 4px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: #ffffff;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .choice:hover {
+    border-color: var(--accent);
+  }
+  .choice[data-checked="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  input:focus-visible + .choice {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
   }
 }
 
-/* Skill bar track/fill */
-.skill-track {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  overflow: hidden;
+/* The ring belongs on the whole tile, not just its title. Unlayered so it
+   wins over the global :focus-visible rule. */
+.tile-hit:focus-visible {
+  outline: none;
 }
-.skill-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+.tile-hit:focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: 6px;
+}
+
+/* A sheet can be half cobalt, half pale, so its ring is navy plus white. */
+.sheet-hit:focus-visible,
+.prow-hit:focus-visible {
+  outline: none;
+}
+.sheet-hit:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 3px 3px auto;
+  height: calc(var(--tab) - 5px);
+  border: 3px solid var(--foreground);
+  outline: 3px solid #ffffff;
+  outline-offset: -6px;
+}
+.prow-hit:focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: -5px;
+}
+@media (min-width: 768px) {
+  .prow-hit:focus-visible::after {
+    outline-color: #ffffff;
+  }
+}
+
+@media (max-width: 767px) {
+  html:has(#mobile-nav) {
+    overflow: hidden;
+  }
+}
+
+/* Drawn inside the button: outside, it would vanish on dark covers. */
+.case .button-square:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Long links and unbroken words must never widen a phone screen. */
+main#main,
+.case,
+footer.ink-field {
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .plate-media {
+    mix-blend-mode: normal;
+    filter: none;
+  }
+  .plate::after,
+  .face-ink,
+  .prow-flood {
+    display: none;
+  }
+  .prow-thumb .shot-live {
+    clip-path: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .animate-float, .animate-float-slow, .animate-spin-slow, .marquee {
-    animation: none !important;
+  .button,
+  .nav-link,
+  .plate,
+  .plate::after,
+  .plate-media,
+  .tile-hit,
+  .strip-window,
+  .choice,
+  .stack *,
+  .prow * {
+    transition: none !important;
   }
+  .sheet:hover .face-live .shot img {
+    transform: scale(var(--z, 1.02));
+  }
+  .case[open] {
+    animation: none;
+  }
+  html { scroll-behavior: auto; }
 }
