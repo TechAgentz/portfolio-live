@@ -9,6 +9,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { team } from "../src/data/team";
 import { projects } from "../src/data/projects";
+import { services } from "../src/data/services";
 import { posts } from "../src/data/blog";
 import { testimonials } from "../src/data/testimonials";
 import { expertiseGroups } from "../src/data/expertise";
@@ -96,6 +97,14 @@ async function main() {
       });
     }
     console.log(`✓ Seeded ${projects.length} projects`);
+  }
+
+  // ---- Services ----
+  if ((await prisma.service.count()) === 0) {
+    await prisma.service.createMany({
+      data: services.map((s, i) => ({ ...s, order: i })),
+    });
+    console.log(`✓ Seeded ${services.length} services`);
   }
 
   // ---- Posts ----

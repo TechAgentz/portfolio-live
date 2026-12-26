@@ -6,10 +6,10 @@ import { site, type SiteSettings } from "@/data/site";
 import { Icon } from "./Icons";
 import SectionLink from "./SectionLink";
 
-/** Homepage sections that still exist, plus the standalone /blog page. */
+/** Homepage sections, plus the standalone /services and /blog pages. */
 const links = [
   { href: "/#top", label: "Overview" },
-  { href: "/#expertise", label: "Services" },
+  { href: "/services", label: "Services" },
   { href: "/#work", label: "Work" },
   { href: "/blog", label: "Insights" },
 ];
@@ -71,10 +71,10 @@ export default function Navbar({
     };
   }, [open]);
 
-  const onBlog = pathname?.startsWith("/blog") ?? false;
-  const activeHref = onBlog ? "/blog" : `/#${activeSection}`;
+  const page = ["/services", "/blog"].find((p) => pathname?.startsWith(p));
+  const activeHref = page ?? `/#${activeSection}`;
   const currentFor = (href: string) =>
-    href !== activeHref ? undefined : onBlog ? "page" : "location";
+    href !== activeHref ? undefined : page ? "page" : "location";
 
   return (
     <header

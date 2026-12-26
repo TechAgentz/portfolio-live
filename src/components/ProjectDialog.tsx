@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import type { Project } from "@/data/projects";
 import { Icon } from "./Icons";
 
@@ -29,6 +30,7 @@ function ProjectDialog({
   onClose,
 }: Active & { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
   const toContact = useRef(false);
   const pressedBackdrop = useRef(false);
   const titleId = `case-${project.slug}`;
@@ -49,6 +51,8 @@ function ProjectDialog({
     if (contact) {
       contact.querySelector("h2")?.focus({ preventScroll: true });
       contact.scrollIntoView();
+    } else if (toContact.current) {
+      router.push("/#contact"); // opened from a page without the form
     } else {
       // Safari doesn't focus clicked buttons, so return focus explicitly.
       trigger.focus({ preventScroll: true });

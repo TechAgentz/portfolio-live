@@ -1,37 +1,38 @@
 import { site, type SiteSettings } from "@/data/site";
+import { getServices } from "@/lib/queries";
 import { Icon } from "./Icons";
 import SectionLink from "./SectionLink";
 
-const cols = [
-  {
-    title: "Company",
-    links: [
-      { label: "Home", href: "/#top" },
-      { label: "Expertise", href: "/#expertise" },
-      { label: "Our Work", href: "/#work" },
-      { label: "Insights", href: "/blog" },
-    ],
-  },
-  {
-    title: "Services",
-    links: [
-      { label: "Web Development", href: "/#expertise" },
-      { label: "Mobile Apps", href: "/#expertise" },
-      { label: "Cloud & DevOps", href: "/#expertise" },
-      { label: "AI & Data", href: "/#expertise" },
-    ],
-  },
-];
+const company = {
+  title: "Company",
+  links: [
+    { label: "Home", href: "/#top" },
+    { label: "Services", href: "/services" },
+    { label: "Our Work", href: "/#work" },
+    { label: "Insights", href: "/blog" },
+  ],
+};
 
 const linkClass =
   "inline-flex min-h-11 max-w-full items-center text-on-ink underline-offset-4 transition-colors [overflow-wrap:anywhere] hover:text-white hover:underline lg:min-h-9";
 
-export default function Footer({
+export default async function Footer({
   settings = site as SiteSettings,
 }: {
   settings?: SiteSettings;
 }) {
   const site = settings;
+  const services = await getServices();
+  const cols = [
+    company,
+    {
+      title: "Services",
+      links: services.map((s) => ({
+        label: s.title,
+        href: `/services#${s.slug}`,
+      })),
+    },
+  ];
   return (
     <footer className="ink-field pb-10 pt-16 lg:pt-24">
       <div className="wrap">
@@ -51,7 +52,7 @@ export default function Footer({
               <h2 className="font-semibold">{c.title}</h2>
               <ul className="mt-2">
                 {c.links.map((l) => (
-                  <li key={l.label}>
+                  <li key={l.href}>
                     <SectionLink href={l.href} className={linkClass}>
                       {l.label}
                     </SectionLink>

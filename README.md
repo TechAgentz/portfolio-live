@@ -41,6 +41,7 @@ All content lives in typed data files under `src/data/`:
 | `site.ts` | Brand, headline, contact details, stats, values |
 | `team.ts` | Team members (photo, role, bio, skills) |
 | `expertise.ts` | Skill groups + bar levels, tech marquee |
+| `services.ts` | Services page cards (fallback; edit them in the admin panel) |
 | `projects.ts` | Featured projects + modal detail content |
 | `testimonials.ts` | Client quotes |
 | `process.ts` | Process steps |

@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import Link from "next/link";
 
 /**
- * A link to a homepage section, e.g. `/#work`. Next ignores a click on a hash
+ * A link to a page or a section of one, e.g. `/#work`. Next ignores a click on a hash
  * that is already in the URL, so scroll there ourselves in that case.
  */
 export default function SectionLink({
@@ -18,9 +18,13 @@ export default function SectionLink({
       href={href}
       onClick={(e) => {
         onClick?.(e);
-        const hash = href.slice(href.indexOf("#"));
-        if (window.location.pathname === "/" && window.location.hash === hash) {
-          document.getElementById(hash.slice(1))?.scrollIntoView();
+        const [path, id] = href.split("#");
+        if (
+          id &&
+          window.location.pathname === path &&
+          window.location.hash === `#${id}`
+        ) {
+          document.getElementById(id)?.scrollIntoView();
         }
       }}
     />

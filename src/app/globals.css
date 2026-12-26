@@ -612,6 +612,58 @@ main {
     aspect-ratio: 3 / 2;
   }
 
+  /* ---- Services: cards whose rows line up across the grid ---- */
+  .service-grid {
+    display: grid;
+    gap: 24px;
+  }
+  .service-card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    row-gap: 12px;
+    padding-bottom: 20px;
+    border-radius: 4px;
+    background: var(--surface);
+    scroll-margin-top: 24px;
+  }
+  .service-card > :not(.service-plate) {
+    margin-inline: 24px;
+  }
+  .service-plate {
+    aspect-ratio: 16 / 9;
+    border-radius: 4px 4px 0 0;
+  }
+  .service-title {
+    margin-top: 12px;
+    transition: color 0.2s var(--ease);
+  }
+  .service-card:hover .service-title {
+    color: var(--accent);
+  }
+  .service-includes li {
+    padding-block: 10px;
+    border-top: 1px solid var(--border);
+    line-height: 1.45;
+  }
+  .service-proof {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-strong);
+  }
+  @media (min-width: 640px) {
+    .service-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .service-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   /* ---- Hero strip ---- */
   .strip {
     --strip-h: clamp(220px, 34svh, 280px);

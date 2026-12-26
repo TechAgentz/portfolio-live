@@ -7,6 +7,7 @@ const nav = [
   { href: "/techzadmin", label: "Dashboard", exact: true },
   { href: "/techzadmin/team", label: "Team" },
   { href: "/techzadmin/projects", label: "Projects" },
+  { href: "/techzadmin/services", label: "Services" },
   { href: "/techzadmin/blog", label: "Blog" },
   { href: "/techzadmin/testimonials", label: "Testimonials" },
   { href: "/techzadmin/resources", label: "Catalogs & Brochures" },

@@ -101,6 +101,57 @@ export function ProjectForm({ record, action }: { record?: ProjectRow; action: (
   );
 }
 
+// ---------------- Service ----------------
+type ServiceRow = {
+  id?: string; title?: string; summary?: string; cover?: string;
+  includes?: unknown; projects?: unknown; order?: number;
+};
+export function ServiceForm({
+  record,
+  projects,
+  nextOrder = 0,
+  action,
+}: {
+  record?: ServiceRow;
+  projects: { slug: string; title: string }[];
+  nextOrder?: number;
+  action: (fd: FormData) => void;
+}) {
+  const includes = Array.isArray(record?.includes) ? (record.includes as string[]).join("\n") : "";
+  const chosen = Array.isArray(record?.projects) ? (record.projects as string[]) : [];
+  return (
+    <Card>
+      <form action={action} className="space-y-4">
+        {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
+        <Field label="Title" name="title" defaultValue={record?.title} required hint="e.g. Workflow automation" />
+        <Textarea label="Description" name="summary" defaultValue={record?.summary} rows={3} required hint="One or two sentences shown under the title." />
+        <Textarea label="What's included" name="includes" defaultValue={includes} rows={4} hint="One per line. Three short lines look best." />
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-medium text-foreground">Matching projects</legend>
+          <div className="grid gap-2 rounded-lg border border-slate-300 bg-white p-3 sm:grid-cols-2">
+            {projects.map((p) => (
+              <label key={p.slug} className="flex items-center gap-2.5 text-sm">
+                <input
+                  type="checkbox"
+                  name="projects"
+                  value={p.slug}
+                  defaultChecked={chosen.includes(p.slug)}
+                  className="h-4 w-4 shrink-0 accent-accent [color-scheme:light]"
+                />
+                {p.title}
+              </label>
+            ))}
+          </div>
+          <span className="mt-1 block text-xs text-faint">Shown as links to the case studies. Leave all unticked to hide them.</span>
+        </fieldset>
+        <ImageField label="Picture (optional; the first matching project's picture is used if empty)" name="cover" defaultValue={record?.cover} folder="services" />
+        <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? nextOrder} hint="Lower numbers come first." />
+        <Actions cancelHref="/techzadmin/services" />
+      </form>
+    </Card>
+  );
+}
+
 // ---------------- Post ----------------
 type PostRow = {
   id?: string; slug?: string; title?: string; excerpt?: string; date?: Date | string;

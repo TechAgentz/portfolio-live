@@ -10,6 +10,7 @@ import {
   getProjects,
   getTestimonials,
   getExpertise,
+  getServices,
   getSettings,
   getSections,
   getResources,
@@ -20,12 +21,13 @@ import {
 export const revalidate = 600;
 
 export default async function Home() {
-  const [settings, projects, testimonials, expertise, sections, resources] =
+  const [settings, projects, testimonials, expertise, services, sections, resources] =
     await Promise.all([
       getSettings(),
       getProjects(),
       getTestimonials(),
       getExpertise(),
+      getServices(),
       getSections(),
       getResources(),
     ]);
@@ -35,7 +37,7 @@ export default async function Home() {
       <Navbar settings={settings} />
       <main id="main" tabIndex={-1}>
         <Hero settings={settings} projects={projects} />
-        <Expertise groups={expertise} heading={sections.expertise} />
+        <Expertise groups={expertise} services={services} heading={sections.expertise} />
         <Projects items={projects} heading={sections.work} />
         <Testimonials items={testimonials} heading={sections.testimonials} />
         <Resources items={resources} heading={sections.resources} />

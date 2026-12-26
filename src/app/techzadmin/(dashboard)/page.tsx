@@ -6,10 +6,11 @@ export const dynamic = "force-dynamic";
 
 async function counts() {
   try {
-    const [members, projects, posts, testimonials, expertise, process, values, resources] =
+    const [members, projects, services, posts, testimonials, expertise, process, values, resources] =
       await Promise.all([
         prisma.member.count(),
         prisma.project.count(),
+        prisma.service.count(),
         prisma.post.count(),
         prisma.testimonial.count(),
         prisma.expertiseGroup.count(),
@@ -17,10 +18,10 @@ async function counts() {
         prisma.value.count(),
         prisma.resource.count(),
       ]);
-    return { members, projects, posts, testimonials, expertise, process, values, resources, ok: true };
+    return { members, projects, services, posts, testimonials, expertise, process, values, resources, ok: true };
   } catch {
     return {
-      members: 0, projects: 0, posts: 0, testimonials: 0,
+      members: 0, projects: 0, services: 0, posts: 0, testimonials: 0,
       expertise: 0, process: 0, values: 0, resources: 0, ok: false,
     };
   }
@@ -32,6 +33,7 @@ export default async function Dashboard() {
   const cards = [
     { label: "Team members", value: c.members, href: "/techzadmin/team" },
     { label: "Projects", value: c.projects, href: "/techzadmin/projects" },
+    { label: "Services", value: c.services, href: "/techzadmin/services" },
     { label: "Blog posts", value: c.posts, href: "/techzadmin/blog" },
     { label: "Testimonials", value: c.testimonials, href: "/techzadmin/testimonials" },
     { label: "Catalogs & brochures", value: c.resources, href: "/techzadmin/resources" },
@@ -86,6 +88,9 @@ export default async function Dashboard() {
           </Link>
           <Link href="/techzadmin/projects/new" className="btn btn-ghost text-sm">
             Add project
+          </Link>
+          <Link href="/techzadmin/services/new" className="btn btn-ghost text-sm">
+            Add service
           </Link>
           <Link href="/techzadmin/blog/new" className="btn btn-ghost text-sm">
             Write blog post

@@ -17,6 +17,7 @@ async function requireAdmin() {
 
 function revalidateAll(listPath: string) {
   revalidatePath("/");
+  revalidatePath("/services");
   revalidatePath("/blog", "layout");
   revalidatePath(listPath);
 }
@@ -105,6 +106,48 @@ export async function deleteProject(fd: FormData) {
   await requireAdmin();
   await prisma.project.delete({ where: { id: str(fd, "id") } });
   revalidateAll("/techzadmin/projects");
+}
+
+// ============================ SERVICES ============================
+/** An unused slug for a new service, e.g. "ai-agents" then "ai-agents-2". */
+async function serviceSlug(title: string) {
+  const base =
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "service";
+  const rows = await prisma.service.findMany({ select: { slug: true } });
+  const taken = new Set(rows.map((r) => r.slug));
+  let slug = base;
+  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+  return slug;
+}
+
+export async function saveService(fd: FormData) {
+  await requireAdmin();
+  const id = str(fd, "id");
+  const data = {
+    title: str(fd, "title"),
+    summary: str(fd, "summary"),
+    cover: str(fd, "cover"),
+    includes: lines(str(fd, "includes")),
+    projects: fd.getAll("projects").map(String),
+    order: num(fd, "order"),
+  };
+  // The slug stays put when a service is renamed, so shared links keep working.
+  if (id) await prisma.service.update({ where: { id }, data });
+  else
+    await prisma.service.create({
+      data: { ...data, slug: await serviceSlug(data.title) },
+    });
+  revalidatePath("/", "layout"); // the footer on every page lists the services
+  redirect("/techzadmin/services?flash=saved");
+}
+
+export async function deleteService(fd: FormData) {
+  await requireAdmin();
+  await prisma.service.delete({ where: { id: str(fd, "id") } });
+  revalidatePath("/", "layout");
 }
 
 // ============================ POSTS ============================
@@ -275,6 +318,7 @@ export async function saveSections(fd: FormData) {
     });
   }
   revalidatePath("/");
+  revalidatePath("/services");
   revalidatePath("/techzadmin/sections");
   redirect("/techzadmin/sections?flash=saved");
 }
@@ -312,6 +356,7 @@ export async function saveSettings(fd: FormData) {
     create: { id: "default", ...data },
   });
   revalidatePath("/");
+  revalidatePath("/services");
   revalidatePath("/techzadmin/settings");
   redirect("/techzadmin/settings?flash=saved");
 }

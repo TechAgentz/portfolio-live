@@ -1,14 +1,18 @@
 import { expertiseGroups, type Skill } from "@/data/expertise";
 import { sectionDefaults, type SectionHeadingData } from "@/data/sections";
+import { services as defaults, type Service } from "@/data/services";
 import SectionHeading from "./SectionHeading";
+import SectionLink from "./SectionLink";
 
 type Group = { title: string; icon: string; skills: Skill[] };
 
 export default function Expertise({
   groups = expertiseGroups,
+  services = defaults,
   heading = sectionDefaults.expertise,
 }: {
   groups?: Group[];
+  services?: Service[];
   heading?: SectionHeadingData;
 }) {
   return (
@@ -20,6 +24,22 @@ export default function Expertise({
           title={heading.title}
           subtitle={heading.subtitle}
         />
+
+        <ul className="section-body grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => (
+            <li key={s.slug} className="border-t border-on-ink/50">
+              <SectionLink
+                href={`/services#${s.slug}`}
+                className="t-title flex min-h-[72px] items-center py-4 underline-offset-[6px] hover:underline"
+              >
+                {s.title}
+              </SectionLink>
+            </li>
+          ))}
+        </ul>
+        <SectionLink href="/services" className="button button-invert mt-10">
+          See all services
+        </SectionLink>
 
         {groups.length > 0 && (
           <div className="section-body grid gap-x-12 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">

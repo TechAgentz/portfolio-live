@@ -9,6 +9,7 @@ export type SectionKey =
   | "about"
   | "team"
   | "expertise"
+  | "services"
   | "work"
   | "process"
   | "testimonials"
@@ -37,6 +38,12 @@ export const sectionDefaults: Record<SectionKey, SectionHeadingData> = {
     highlight: "end to end",
     subtitle:
       "From the first wireframe to the last deploy, we cover every layer of the modern product stack — so you never have to stitch vendors together.",
+  },
+  services: {
+    kicker: "Services",
+    title: "Software that runs your business, and AI that does the busywork",
+    highlight: "AI that does the busywork",
+    subtitle: "How we can help, with real projects behind it.",
   },
   work: {
     kicker: "Featured work",
@@ -83,13 +90,14 @@ export const sectionDefaults: Record<SectionKey, SectionHeadingData> = {
 };
 
 export const sectionOrder: SectionKey[] = [
-  "about", "team", "expertise", "work", "process", "testimonials", "resources", "blog", "contact",
+  "about", "team", "expertise", "services", "work", "process", "testimonials", "resources", "blog", "contact",
 ];
 
 export const sectionLabels: Record<SectionKey, string> = {
   about: "About",
   team: "Team",
   expertise: "Expertise",
+  services: "Services page",
   work: "Featured Work",
   process: "Process",
   testimonials: "Testimonials",

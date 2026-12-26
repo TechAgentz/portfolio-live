@@ -102,6 +102,19 @@ model ProcessStep {
   createdAt DateTime @default(now())
 }
 
+// Cards on /services, also listed on the homepage and in the footer
+model Service {
+  id        String   @id @default(cuid())
+  slug      String   @unique // anchor on /services, set once from the title
+  title     String
+  summary   String
+  cover     String   @default("")
+  includes  Json     @default("[]") // string[]
+  projects  Json     @default("[]") // string[] project slugs
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
 // Downloadable catalogs / brochures / spec sheets, managed from the admin
 model Resource {
   id          String   @id @default(cuid())

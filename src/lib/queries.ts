@@ -1,7 +1,9 @@
 import "server-only";
+import { cache } from "react";
 import { prisma } from "./prisma";
 import { team as staticTeam, type Member } from "@/data/team";
 import { projects as staticProjects, type Project } from "@/data/projects";
+import { services as staticServices, type Service } from "@/data/services";
 import { posts as staticPosts, type Post } from "@/data/blog";
 import {
   testimonials as staticTestimonials,
@@ -85,6 +87,22 @@ export async function getProjects(): Promise<Project[]> {
     }));
   }, staticProjects);
 }
+
+/** Cached per request: the page and the footer both ask for it. */
+export const getServices = cache(async (): Promise<Service[]> => {
+  return safe(async () => {
+    const rows = await prisma.service.findMany({ orderBy: { order: "asc" } });
+    if (rows.length === 0) return staticServices;
+    return rows.map((s) => ({
+      slug: s.slug,
+      title: s.title,
+      summary: s.summary,
+      cover: s.cover,
+      includes: arr<string>(s.includes),
+      projects: arr<string>(s.projects),
+    }));
+  }, staticServices);
+});
 
 export async function getPosts(): Promise<Post[]> {
   return safe(async () => {

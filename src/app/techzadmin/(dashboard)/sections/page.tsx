@@ -19,7 +19,7 @@ export default async function SectionsPage() {
     <div>
       <PageHeader
         title="Section Headings"
-        subtitle="The kicker, title, and subtitle above each homepage section."
+        subtitle="The kicker, title, and subtitle above each homepage section and the Services page."
       />
       <form action={saveSections} className="space-y-4">
         {sectionOrder.map((key) => {
