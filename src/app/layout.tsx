@@ -1,48 +1,9 @@
 import type { Metadata } from "next";
-import {
-  DM_Sans,
-  JetBrains_Mono,
-  Mona_Sans,
-  Space_Grotesk,
-} from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import "./fonts.css";
 import "./globals.css";
 import { site } from "@/data/site";
-
-// The public site is set in Mona Sans; the width axis is used for headings.
-const monaSans = Mona_Sans({
-  variable: "--font-mona",
-  subsets: ["latin"],
-  axes: ["wdth"],
-  display: "swap",
-});
-
-// The remaining families are only used by the admin panel, so they are not
-// preloaded on public pages.
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  preload: false,
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  preload: false,
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-  preload: false,
-});
 
 const siteUrl = "https://www.techagentz.online";
 const title = `${site.name} — We Build Exceptional Digital Experiences`;
@@ -122,8 +83,15 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${monaSans.variable} ${spaceGrotesk.variable} ${dmSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
+      <link
+        rel="preload"
+        href="/fonts/mona-sans-latin.woff2"
+        as="font"
+        type="font/woff2"
+        crossOrigin="anonymous"
+      />
       <body className="min-h-full">
         <a href="#main" className="skip-link">
           Skip to content
