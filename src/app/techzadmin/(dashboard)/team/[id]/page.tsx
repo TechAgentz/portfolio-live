@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { requireSignIn } from "@/lib/session";
 import { PageHeader, BackLink } from "../../../_components/ui";
 import { MemberForm } from "../../../_components/forms";
 import { saveMember } from "../../../actions";
@@ -11,6 +12,7 @@ export default async function EditMember({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireSignIn();
   const { id } = await params;
   const record = await prisma.member.findUnique({ where: { id } });
   if (!record) notFound();

@@ -112,7 +112,7 @@ export default async function Footer({
           </div>
         </div>
       </footer>
-      <ContactDialog />
+      <ContactDialog email={settings.email} />
     </>
   );
 }

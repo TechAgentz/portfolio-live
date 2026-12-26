@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { requireSignIn } from "@/lib/session";
 import { PageHeader } from "../../_components/ui";
 import { AdminList, AdminRow } from "../../_components/AdminRow";
 import { deleteResource } from "../../actions";
@@ -13,6 +14,7 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 export default async function ResourcesList() {
+  await requireSignIn();
   const rows = await prisma.resource.findMany({ orderBy: { order: "asc" } });
   return (
     <div>

@@ -2,32 +2,60 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CONNECT_DIALOG, returnFocus } from "./ConnectButton";
+import { contactLimits, type ContactField } from "@/data/contact";
 import { Icon } from "./Icons";
 
 const budgets = ["< $10k", "$10k–25k", "$25k–50k", "$50k+"];
 const CUSTOM = "Custom";
 
+const problems: Partial<Record<string, string>> = {
+  invalid: "Please check your name and email address.",
+  tooMany: "We've had a lot of messages just now. Please try again later.",
+  failed: "Please try again.",
+};
+
 /**
  * The contact form, on every page beside the footer. Stays there while closed,
  * so a half-written message isn't lost. Open it with `openContact`.
  */
-export default function ContactDialog() {
+export default function ContactDialog({ email }: { email: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
-  const [budget, setBudget] = useState(budgets[1]);
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "invalid" | "tooMany" | "failed" | "done"
+  >("idle");
+  const [budget, setBudget] = useState("");
   const doneRef = useRef<HTMLHeadingElement>(null);
   const restarted = useRef(false);
   const pressedBackdrop = useRef(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (status === "sending") return;
+    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    if (budget === CUSTOM) fields.budget = fields.customBudget || CUSTOM;
     setStatus("sending");
-    // Simulated submit — wire to an API route or form service when ready.
-    await new Promise((r) => setTimeout(r, 1400));
-    setStatus("done");
-    setBudget(budgets[1]);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fields),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (res.ok) {
+        setStatus("done");
+        setBudget("");
+      } else if (res.status === 400) {
+        setStatus("invalid");
+        document.getElementById("name")?.focus();
+      } else {
+        setStatus(res.status === 429 ? "tooMany" : "failed");
+      }
+    } catch {
+      setStatus("failed"); // the form stays as it was, to try again
+    }
   }
 
+  const problem = problems[status];
   const close = () => dialogRef.current?.close();
 
   // The control that was pressed is gone after each swap, so move focus to the
@@ -170,6 +198,16 @@ export default function ContactDialog() {
                   )}
                 </fieldset>
 
+                {/* Hidden from people; the server refuses it when filled in. */}
+                <div hidden>
+                  <input
+                    name="leaveEmpty"
+                    aria-label="Leave empty"
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </div>
+
                 <div className="sm:col-span-2">
                   <label htmlFor="message" className="mb-2 block font-semibold">
                     How can we help?
@@ -178,15 +216,36 @@ export default function ContactDialog() {
                     id="message"
                     name="message"
                     rows={5}
+                    maxLength={contactLimits.message}
                     placeholder="Enter your message"
                     className="field resize-y"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
+                  <div role="alert">
+                    {problem && (
+                      <p className="mb-4 font-semibold text-red-700">
+                        Your message wasn&apos;t sent. {problem}
+                        {email && (
+                          <>
+                            {" "}
+                            You can also email us at{" "}
+                            <a
+                              href={`mailto:${email}`}
+                              className="underline [overflow-wrap:anywhere]"
+                            >
+                              {email}
+                            </a>
+                            .
+                          </>
+                        )}
+                      </p>
+                    )}
+                  </div>
                   <button
                     type="submit"
-                    disabled={status === "sending"}
+                    aria-disabled={status === "sending"}
                     className="button button-solid w-full sm:w-auto"
                   >
                     {status === "sending" ? (
@@ -230,7 +289,7 @@ function Field({
   required,
 }: {
   label: string;
-  name: string;
+  name: Exclude<ContactField, "message"> | "customBudget";
   type?: string;
   placeholder?: string;
   autoComplete?: string;
@@ -245,7 +304,10 @@ function Field({
         id={name}
         name={name}
         type={type}
+        maxLength={contactLimits[name === "customBudget" ? "budget" : name]}
         required={required}
+        pattern={type === "text" && required ? ".*\\S.*" : undefined}
+        title={type === "text" && required ? label : undefined}
         autoComplete={autoComplete}
         placeholder={placeholder}
         className="field"

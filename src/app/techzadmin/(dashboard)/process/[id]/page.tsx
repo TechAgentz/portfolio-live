@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { requireSignIn } from "@/lib/session";
 import { PageHeader, BackLink } from "../../../_components/ui";
 import { ProcessForm } from "../../../_components/forms";
 import { saveProcess } from "../../../actions";
@@ -11,6 +12,7 @@ export default async function EditProcess({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireSignIn();
   const { id } = await params;
   const record = await prisma.processStep.findUnique({ where: { id } });
   if (!record) notFound();

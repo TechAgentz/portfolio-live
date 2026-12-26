@@ -63,7 +63,7 @@ export function Toaster() {
                   <path d={styles[t.type].icon} />
                 </svg>
               </span>
-              <span className="text-sm font-medium text-foreground">{t.message}</span>
+              <span className="min-w-0 text-sm font-medium text-foreground [overflow-wrap:anywhere]">{t.message}</span>
             </motion.div>
           ))}
         </AnimatePresence>

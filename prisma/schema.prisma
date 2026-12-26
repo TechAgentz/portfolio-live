@@ -148,6 +148,20 @@ model SectionHeading {
   order     Int    @default(0)
 }
 
+// Sent from the contact form, read at /techzadmin/messages
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  company   String   @default("")
+  budget    String   @default("")
+  message   String   @default("")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 // Singleton site settings (id = "default")
 model Setting {
   id        String   @id @default("default")

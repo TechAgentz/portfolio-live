@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { sectionDefaults, sectionOrder, sectionLabels } from "@/data/sections";
+import { requireSignIn } from "@/lib/session";
 import { PageHeader, Field, Textarea, Card } from "../../_components/ui";
 import { SubmitButton } from "../../_components/SubmitButton";
 import { saveSections } from "../../actions";
@@ -7,6 +8,7 @@ import { saveSections } from "../../actions";
 export const dynamic = "force-dynamic";
 
 export default async function SectionsPage() {
+  await requireSignIn();
   let rows: { key: string; kicker: string; title: string; highlight: string; subtitle: string }[] = [];
   try {
     rows = await prisma.sectionHeading.findMany();

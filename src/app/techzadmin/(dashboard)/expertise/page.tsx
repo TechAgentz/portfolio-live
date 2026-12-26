@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { requireSignIn } from "@/lib/session";
 import { PageHeader } from "../../_components/ui";
 import { AdminList, AdminRow } from "../../_components/AdminRow";
 import { deleteExpertise } from "../../actions";
@@ -7,6 +8,7 @@ import { deleteExpertise } from "../../actions";
 export const dynamic = "force-dynamic";
 
 export default async function ExpertiseList() {
+  await requireSignIn();
   const rows = await prisma.expertiseGroup.findMany({ orderBy: { order: "asc" } });
   return (
     <div>

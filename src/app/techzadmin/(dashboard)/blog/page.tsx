@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/format";
+import { requireSignIn } from "@/lib/session";
 import { PageHeader } from "../../_components/ui";
 import { AdminList, AdminRow } from "../../_components/AdminRow";
 import { deletePost } from "../../actions";
@@ -8,6 +9,7 @@ import { deletePost } from "../../actions";
 export const dynamic = "force-dynamic";
 
 export default async function BlogList() {
+  await requireSignIn();
   const rows = await prisma.post.findMany({
     orderBy: [{ order: "asc" }, { date: "desc" }],
   });

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { countUnread } from "@/lib/messages";
+import { requireSignIn } from "@/lib/session";
 import { PageHeader } from "../_components/ui";
 
 export const dynamic = "force-dynamic";
@@ -28,9 +30,11 @@ async function counts() {
 }
 
 export default async function Dashboard() {
-  const c = await counts();
+  await requireSignIn();
+  const [c, unread] = await Promise.all([counts(), countUnread()]);
 
   const cards = [
+    { label: "Unread messages", value: unread ?? "–", href: "/techzadmin/messages" },
     { label: "Team members", value: c.members, href: "/techzadmin/team" },
     { label: "Projects", value: c.projects, href: "/techzadmin/projects" },
     { label: "Services", value: c.services, href: "/techzadmin/services" },
@@ -54,6 +58,13 @@ export default async function Dashboard() {
           Couldn&apos;t reach the database. Check <code>DATABASE_URL</code> and run{" "}
           <code>npm run db:push</code> then <code>npm run db:seed</code>. The
           public site is currently showing bundled fallback content.
+        </div>
+      )}
+
+      {c.ok && unread === null && (
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          Contact messages aren&apos;t being saved yet. Run{" "}
+          <code>prisma/messages-migration.sql</code> in Supabase to start.
         </div>
       )}
 

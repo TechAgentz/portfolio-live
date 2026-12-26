@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { countUnread } from "@/lib/messages";
+import { requireSignIn } from "@/lib/session";
 import { SignOut } from "../_components/SignOut";
 import { Toaster } from "../_components/toast";
 import { SidebarNav, MobileNav } from "../_components/NavLinks";
@@ -13,8 +12,8 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getServerSession(authOptions);
-  if (!session) redirect("/techzadmin/login");
+  const session = await requireSignIn();
+  const unread = await countUnread();
 
   return (
     <div className="theme-light min-h-screen bg-slate-100 text-foreground">
@@ -34,7 +33,7 @@ export default async function DashboardLayout({
             </div>
           </Link>
 
-          <SidebarNav />
+          <SidebarNav unread={unread} />
 
           <div className="mt-4 space-y-1 border-t border-white/10 pt-4">
             <Link
@@ -64,7 +63,7 @@ export default async function DashboardLayout({
             <SignOut />
           </div>
 
-          <MobileNav />
+          <MobileNav unread={unread} />
 
           <main className="pb-16">{children}</main>
         </div>

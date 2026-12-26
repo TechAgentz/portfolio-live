@@ -435,7 +435,7 @@ main {
       border-color 0.2s var(--ease),
       color 0.2s var(--ease);
   }
-  .button:disabled {
+  .button:is(:disabled, [aria-disabled="true"]) {
     cursor: progress;
   }
   .button-solid {

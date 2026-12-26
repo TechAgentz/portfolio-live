@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { site, stats } from "@/data/site";
 import { techStack } from "@/data/expertise";
+import { requireSignIn } from "@/lib/session";
 import { PageHeader, Field, Textarea, Card } from "../../_components/ui";
 import { ImageField } from "../../_components/ImageField";
 import { SubmitButton } from "../../_components/SubmitButton";
@@ -9,6 +10,7 @@ import { saveSettings } from "../../actions";
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
+  await requireSignIn();
   let s: {
     name: string; brandMark: string; tagline: string; headline: string;
     intro: string; email: string; phone: string; location: string;

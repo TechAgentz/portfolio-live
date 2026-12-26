@@ -359,3 +359,20 @@ export async function saveSettings(fd: FormData) {
   revalidatePath("/techzadmin/settings");
   redirect("/techzadmin/settings?flash=saved");
 }
+
+// ============================ MESSAGES ============================
+export async function setMessageRead(fd: FormData) {
+  await requireAdmin();
+  // updateMany: no error if it was deleted in another tab.
+  await prisma.message.updateMany({
+    where: { id: str(fd, "id") },
+    data: { read: bool(fd, "read") },
+  });
+  revalidatePath("/techzadmin", "layout"); // the menu shows the unread count
+}
+
+export async function deleteMessage(fd: FormData) {
+  await requireAdmin();
+  await prisma.message.deleteMany({ where: { id: str(fd, "id") } });
+  revalidatePath("/techzadmin", "layout");
+}

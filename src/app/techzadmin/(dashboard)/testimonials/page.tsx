@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { requireSignIn } from "@/lib/session";
 import { PageHeader } from "../../_components/ui";
 import { AdminList, AdminRow } from "../../_components/AdminRow";
 import { deleteTestimonial } from "../../actions";
@@ -7,6 +8,7 @@ import { deleteTestimonial } from "../../actions";
 export const dynamic = "force-dynamic";
 
 export default async function TestimonialsList() {
+  await requireSignIn();
   const rows = await prisma.testimonial.findMany({ orderBy: { order: "asc" } });
   return (
     <div>
