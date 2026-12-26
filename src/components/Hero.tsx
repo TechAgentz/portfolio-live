@@ -1,5 +1,6 @@
 import { site, type SiteSettings } from "@/data/site";
 import type { Project } from "@/data/projects";
+import ConnectButton from "./ConnectButton";
 import ProjectStrip from "./ProjectStrip";
 import SectionLink from "./SectionLink";
 
@@ -25,9 +26,9 @@ export default function Hero({
       <div className="mt-7 grid gap-7 md:mt-9 lg:grid-cols-12 lg:items-end lg:gap-6">
         <p className="t-lead text-muted lg:col-span-6">{intro}</p>
         <div className="flex flex-wrap items-center gap-x-7 gap-y-3 lg:col-span-5 lg:col-start-8 lg:justify-end">
-          <SectionLink href="/#contact" className="button button-solid">
+          <ConnectButton className="button button-solid">
             Let&apos;s Talk
-          </SectionLink>
+          </ConnectButton>
           <SectionLink href="/#work" className="link">
             View Our Work
           </SectionLink>

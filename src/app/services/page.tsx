@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
+import ConnectButton from "@/components/ConnectButton";
 import Footer from "@/components/Footer";
 import SectionHeading from "@/components/SectionHeading";
-import SectionLink from "@/components/SectionLink";
 import ServiceCards from "@/components/ServiceCards";
 import {
   getProjects,
@@ -57,12 +57,9 @@ export default async function ServicesPage() {
                 start.
               </p>
             </div>
-            <SectionLink
-              href="/#contact"
-              className="button button-solid w-full shrink-0 sm:w-auto"
-            >
+            <ConnectButton className="button button-solid w-full shrink-0 sm:w-auto">
               Let&apos;s Talk
-            </SectionLink>
+            </ConnectButton>
           </div>
         </section>
       </main>

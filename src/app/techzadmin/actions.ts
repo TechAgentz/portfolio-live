@@ -355,8 +355,7 @@ export async function saveSettings(fd: FormData) {
     update: data,
     create: { id: "default", ...data },
   });
-  revalidatePath("/");
-  revalidatePath("/services");
+  revalidatePath("/", "layout"); // the menu and footer on every page use these
   revalidatePath("/techzadmin/settings");
   redirect("/techzadmin/settings?flash=saved");
 }

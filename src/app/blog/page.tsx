@@ -9,7 +9,7 @@ import { getPosts, getSettings } from "@/lib/queries";
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: "Insights",
+  title: "Blog",
   description:
     "Notes on building, scaling, and shipping digital products from the TechAgents team.",
   alternates: { canonical: "/blog" },
@@ -26,7 +26,7 @@ export default async function BlogIndex() {
         <div className="wrap pb-[clamp(4.5rem,3rem+6vw,9rem)] pt-12 md:pt-[72px]">
           <SectionHeading
             as="h1"
-            kicker="Insights"
+            kicker="Blog"
             title="Notes from the build"
             highlight="build"
             subtitle="What we've learned designing, shipping, and scaling products for ambitious teams."

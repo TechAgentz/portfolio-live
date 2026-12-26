@@ -74,7 +74,7 @@ export const sectionDefaults: Record<SectionKey, SectionHeadingData> = {
       "Download our product catalogs, service brochures, and spec sheets — updated straight from the admin panel.",
   },
   blog: {
-    kicker: "Insights",
+    kicker: "Blog",
     title: "Notes from the workshop",
     highlight: "workshop",
     subtitle:
@@ -102,6 +102,6 @@ export const sectionLabels: Record<SectionKey, string> = {
   process: "Process",
   testimonials: "Testimonials",
   resources: "Resources (Catalogs/Brochures)",
-  blog: "Blog / Insights",
+  blog: "Blog",
   contact: "Contact",
 };

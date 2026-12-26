@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import type { Project } from "@/data/projects";
+import { openContact } from "./ConnectButton";
 import { Icon } from "./Icons";
 
 type Active = { project: Project; trigger: HTMLElement };
@@ -30,7 +30,6 @@ function ProjectDialog({
   onClose,
 }: Active & { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const router = useRouter();
   const toContact = useRef(false);
   const pressedBackdrop = useRef(false);
   const titleId = `case-${project.slug}`;
@@ -45,18 +44,9 @@ function ProjectDialog({
   // Runs for every way out: Close, Escape, backdrop and the contact button.
   const handleClosed = () => {
     onClose();
-    const contact = toContact.current
-      ? document.getElementById("contact")
-      : null;
-    if (contact) {
-      contact.querySelector("h2")?.focus({ preventScroll: true });
-      contact.scrollIntoView();
-    } else if (toContact.current) {
-      router.push("/#contact"); // opened from a page without the form
-    } else {
-      // Safari doesn't focus clicked buttons, so return focus explicitly.
-      trigger.focus({ preventScroll: true });
-    }
+    if (toContact.current) openContact(trigger);
+    // Safari doesn't focus clicked buttons, so return focus explicitly.
+    else trigger.focus({ preventScroll: true });
   };
 
   const gallery = project.gallery?.filter(Boolean) ?? [];

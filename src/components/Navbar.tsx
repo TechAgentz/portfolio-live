@@ -3,15 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { site, type SiteSettings } from "@/data/site";
+import ConnectButton, { openContact } from "./ConnectButton";
 import { Icon } from "./Icons";
 import SectionLink from "./SectionLink";
 
-/** Homepage sections, plus the standalone /services and /blog pages. */
+/** Homepage sections, plus the standalone /services, /about and /blog pages. */
 const links = [
   { href: "/#top", label: "Overview" },
   { href: "/services", label: "Services" },
   { href: "/#work", label: "Work" },
-  { href: "/blog", label: "Insights" },
+  { href: "/about", label: "About Us" },
+  { href: "/blog", label: "Blog" },
 ];
 
 export default function Navbar({
@@ -71,7 +73,7 @@ export default function Navbar({
     };
   }, [open]);
 
-  const page = ["/services", "/blog"].find((p) => pathname?.startsWith(p));
+  const page = ["/services", "/about", "/blog"].find((p) => pathname?.startsWith(p));
   const activeHref = page ?? `/#${activeSection}`;
   const currentFor = (href: string) =>
     href !== activeHref ? undefined : page ? "page" : "location";
@@ -117,9 +119,9 @@ export default function Navbar({
               </SectionLink>
             ))}
           </nav>
-          <SectionLink href="/#contact" className="button button-line min-h-11">
+          <ConnectButton className="button button-line min-h-11">
             Contact Us
-          </SectionLink>
+          </ConnectButton>
         </div>
 
         <button
@@ -153,13 +155,18 @@ export default function Navbar({
               </SectionLink>
             ))}
           </nav>
-          <SectionLink
-            href="/#contact"
-            onClick={() => setOpen(false)}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            // This button goes away with the menu, so focus returns to the toggle.
+            onClick={() => {
+              setOpen(false);
+              openContact(toggleRef.current);
+            }}
             className="button button-solid w-full"
           >
             Contact Us
-          </SectionLink>
+          </button>
         </div>
       )}
     </header>

@@ -110,7 +110,6 @@ export async function getPosts(): Promise<Post[]> {
       where: { published: true },
       orderBy: [{ order: "asc" }, { date: "desc" }],
     });
-    if (rows.length === 0) return staticPosts;
     return rows.map(mapPost);
   }, staticPosts);
 }
@@ -118,8 +117,8 @@ export async function getPosts(): Promise<Post[]> {
 export async function getPost(slug: string): Promise<Post | undefined> {
   return safe(async () => {
     const p = await prisma.post.findUnique({ where: { slug } });
-    if (!p) return staticPosts.find((s) => s.slug === slug);
-    return mapPost(p);
+    // Deleted posts and drafts stay off the public site.
+    return p?.published ? mapPost(p) : undefined;
   }, staticPosts.find((s) => s.slug === slug));
 }
 

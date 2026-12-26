@@ -3,11 +3,11 @@
 import { useMemo } from "react";
 import { projects, type Project } from "@/data/projects";
 import { sectionDefaults, type SectionHeadingData } from "@/data/sections";
+import ConnectButton from "./ConnectButton";
 import { useProjectDialog } from "./ProjectDialog";
 import ProjectRows from "./ProjectRows";
 import ProjectSheets from "./ProjectSheets";
 import SectionHeading from "./SectionHeading";
-import SectionLink from "./SectionLink";
 
 /** The first projects, in admin order, get a full sheet each. */
 const SHEETS = 4;
@@ -33,9 +33,9 @@ export default function Projects({
           subtitle={heading.subtitle}
         />
         {items.length === 0 && (
-          <SectionLink href="/#contact" className="link mt-8">
+          <ConnectButton className="link mt-8">
             Let&apos;s Talk
-          </SectionLink>
+          </ConnectButton>
         )}
       </div>
       {sheets.length > 0 && <ProjectSheets items={sheets} open={open} />}

@@ -15,7 +15,7 @@ export default async function BlogList() {
     <div>
       <PageHeader
         title="Blog"
-        subtitle="Insights posts. Unpublished drafts are hidden from the public site."
+        subtitle="Blog posts. Unpublished drafts are hidden from the public site."
         action={
           <Link href="/techzadmin/blog/new" className="btn btn-accent text-sm">
             Add new

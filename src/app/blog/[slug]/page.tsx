@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ConnectButton from "@/components/ConnectButton";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -70,7 +71,7 @@ export default async function BlogPost({
             <div className="lg:col-span-8 lg:col-start-3">
               <Link href="/blog" className="link gap-2">
                 <Icon.arrow width={18} className="rotate-180" aria-hidden />
-                Back to Insights
+                Back to Blog
               </Link>
               <p className="mt-6 text-muted">{meta}</p>
               <h1 className="t-h2 mt-3 max-w-[24ch]">{post.title}</h1>
@@ -80,7 +81,9 @@ export default async function BlogPost({
               {post.author && (
                 <p className="mt-6">
                   <span className="font-semibold">{post.author}</span>{" "}
-                  <span className="ml-1 text-muted">TechAgents Team</span>
+                  <span className="ml-1 text-muted">
+                    {post.author === "TechAgents" ? "Team" : "TechAgents Team"}
+                  </span>
                 </p>
               )}
             </div>
@@ -103,8 +106,8 @@ export default async function BlogPost({
           <div className="mt-12 lg:grid lg:grid-cols-12 lg:gap-x-6">
             <div className="lg:col-span-8 lg:col-start-3">
               <div className="max-w-[68ch] space-y-[1.4em] text-lg leading-[1.75]">
-                {post.content.map((para, i) => (
-                  <p key={i}>{para}</p>
+                {post.content.map((block, i) => (
+                  <Block key={i} text={block} />
                 ))}
               </div>
 
@@ -116,9 +119,9 @@ export default async function BlogPost({
                   Our team is ready to turn your idea into a product people
                   love.
                 </p>
-                <Link href="/#contact" className="button button-invert mt-6">
+                <ConnectButton className="button button-invert mt-6">
                   Let&apos;s Talk
-                </Link>
+                </ConnectButton>
               </div>
             </div>
           </div>
@@ -126,7 +129,7 @@ export default async function BlogPost({
 
         {related.length > 0 && (
           <section className="wrap pb-[clamp(4.5rem,3rem+6vw,9rem)]">
-            <h2 className="t-h2">More insights</h2>
+            <h2 className="t-h2">More from the blog</h2>
             <div className="section-body grid gap-x-6 gap-y-11 md:grid-cols-3">
               {related.map((p) => (
                 <PostTile key={p.slug} post={p} as="h3" />
@@ -138,4 +141,24 @@ export default async function BlogPost({
       <Footer settings={settings} />
     </>
   );
+}
+
+/** One line of a post: `## Heading`, `![description](image)` or a paragraph. */
+function Block({ text }: { text: string }) {
+  if (text.startsWith("## ")) {
+    return <h2 className="t-title pt-4 text-[1.625rem]">{text.slice(3)}</h2>;
+  }
+  const image = text.match(/^!\[(.*)\]\((\S+)\)$/);
+  if (image) {
+    return (
+      // A plain img, so a link to a picture on any site works from the admin.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={image[2]}
+        alt={image[1]}
+        className="h-auto w-full rounded"
+      />
+    );
+  }
+  return <p>{text}</p>;
 }

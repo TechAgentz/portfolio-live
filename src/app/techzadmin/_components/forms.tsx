@@ -183,7 +183,7 @@ export function PostForm({ record, action }: { record?: PostRow; action: (fd: Fo
         </div>
         <Field label="Author" name="author" defaultValue={record?.author} required />
         <ImageField label="Cover image" name="cover" defaultValue={record?.cover} folder="blog" required />
-        <Textarea label="Content" name="content" defaultValue={content} rows={10} hint="One paragraph per line." />
+        <Textarea label="Content" name="content" defaultValue={content} rows={10} hint="One paragraph per line. Start a line with ## for a heading. For a picture, use ![description](link to the picture) on its own line." />
         <div className="flex items-center justify-between">
           <Toggle label="Published" name="published" defaultChecked={record?.published ?? true} />
           <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? 0} />
