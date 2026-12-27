@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const services = await getServices();
   return {
     title: "Services",
-    description: `What the TechAgents team can do for you: ${services
+    description: `What the TechAgentz team can do for you: ${services
       .map((s) => s.title)
       .join(", ")}.`,
     alternates: { canonical: "/services" },

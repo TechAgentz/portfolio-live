@@ -1,4 +1,4 @@
-# TechAgents — Team Portfolio
+# TechAgentz — Team Portfolio
 
 A modern, premium, corporate-friendly portfolio for a team of developers. Light
 theme with professional blue accents, smooth Framer Motion animations, and a

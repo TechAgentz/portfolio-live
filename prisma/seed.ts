@@ -24,7 +24,7 @@ async function main() {
     .toLowerCase()
     .trim();
   const password = process.env.ADMIN_PASSWORD || "change-this-password";
-  const name = process.env.ADMIN_NAME || "TechAgents Admin";
+  const name = process.env.ADMIN_NAME || "TechAgentz Admin";
   const passwordHash = await bcrypt.hash(password, 10);
 
   await prisma.user.upsert({

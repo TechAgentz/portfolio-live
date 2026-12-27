@@ -1,4 +1,4 @@
-// TechAgents — content + auth schema (Supabase Postgres)
+// TechAgentz — content + auth schema (Supabase Postgres)
 generator client {
   provider = "prisma-client-js"
 }

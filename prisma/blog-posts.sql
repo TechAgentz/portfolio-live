@@ -6,7 +6,7 @@
 -- Only adds posts and leaves existing ones alone; safe to re-run.
 -- ============================================================
 INSERT INTO "Post" ("id","slug","title","excerpt","date","readingTime","category","cover","author","content","published","order")
-SELECT gen_random_uuid()::text, v.slug, v.title, v.excerpt, TIMESTAMP '2026-12-27', v.reading, v.category, v.cover, 'TechAgents', v.content, true,
+SELECT gen_random_uuid()::text, v.slug, v.title, v.excerpt, TIMESTAMP '2026-12-27', v.reading, v.category, v.cover, 'TechAgentz', v.content, true,
        -- ahead of the posts already there
        (SELECT COALESCE(MIN("order"), 0) FROM "Post") - 3 + v.n
 FROM (VALUES

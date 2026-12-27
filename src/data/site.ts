@@ -1,10 +1,10 @@
 export const site = {
-  name: "TechAgents",
+  name: "TechAgentz",
   brandMark: "TA",
   tagline: "A senior product & engineering studio",
   headline: "We Build Exceptional Digital Experiences",
   intro:
-    "TechAgents is a tight-knit collective of senior engineers, designers, and product thinkers. We partner with ambitious companies to design, build, and scale web, mobile, and cloud products that people love to use.",
+    "TechAgentz is a tight-knit collective of senior engineers, designers, and product thinkers. We partner with ambitious companies to design, build, and scale web, mobile, and cloud products that people love to use.",
   email: "hello@techagents.dev",
   phone: "+1 (415) 555-0199",
   location: "Remote-first · San Francisco · Bengaluru",

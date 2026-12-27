@@ -24,7 +24,7 @@ export const posts: Post[] = [
     category: "AI agents",
     cover:
       "https://images.unsplash.com/photo-1640244674671-f32e0f186e12?auto=format&fit=crop&w=1600&h=1067&q=80",
-    author: "TechAgents",
+    author: "TechAgentz",
     content: [
       "Most enquiries don't arrive during office hours. Someone fills in your form late at night, sends a WhatsApp on a Friday evening, or messages three companies at once and buys from whoever answers first. If nobody replies until morning, you may never find out what you lost.",
       "An AI agent is software that handles that moment for you. It isn't a chatbot reading from a script. It's given a job, the information it needs and clear limits, and it carries the job through to the end.",
@@ -53,7 +53,7 @@ export const posts: Post[] = [
     category: "Custom software",
     cover:
       "https://images.unsplash.com/photo-1586936893354-362ad6ae47ba?auto=format&fit=crop&w=1600&h=1067&q=80",
-    author: "TechAgents",
+    author: "TechAgentz",
     content: [
       "When a new system fails, it's rarely because the code was bad. It fails because it was built for how the work was described in a meeting, not for how it actually gets done.",
       "So before we design a single screen, we study the business.",
@@ -82,7 +82,7 @@ export const posts: Post[] = [
     category: "Cyber security",
     cover:
       "https://images.unsplash.com/photo-1768839721176-2fa91fdce725?auto=format&fit=crop&w=1600&h=1067&q=80",
-    author: "TechAgents",
+    author: "TechAgentz",
     content: [
       "Small businesses often assume attackers only go after big names. In practice, much of the scanning on the internet is automatic. It looks for any site with a known weakness, whoever owns it.",
       "The good news is that the usual weaknesses are well known, and you can check for them before launch.",

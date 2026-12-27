@@ -36,7 +36,7 @@ export default function LoginPage() {
           <LogoIcon className="h-10 w-10" />
           <div>
             <div className="font-display text-lg font-bold tracking-tight">
-              TechAgents
+              TechAgentz
             </div>
             <div className="text-xs text-faint">Admin panel</div>
           </div>
@@ -96,7 +96,7 @@ export default function LoginPage() {
         </div>
 
         <p className="mt-6 text-center text-xs text-faint">
-          Protected area · TechAgents © {new Date().getFullYear()}
+          Protected area · TechAgentz © {new Date().getFullYear()}
         </p>
       </div>
     </div>

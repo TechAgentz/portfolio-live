@@ -28,7 +28,7 @@ export const revalidate = 600;
 
 const title = "About Us";
 const description =
-  "TechAgents is a group of software engineers with 100+ years of combined work experience, across cyber security, CRM, ERP, full-stack development and more.";
+  "TechAgentz is a group of software engineers with 100+ years of combined work experience, across cyber security, CRM, ERP, full-stack development and more.";
 
 export const metadata: Metadata = {
   title,
@@ -37,14 +37,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/about",
-    siteName: "TechAgents",
+    siteName: "TechAgentz",
     locale: "en_US",
-    title: `${title} — TechAgents`,
+    title: `${title} — TechAgentz`,
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${title} — TechAgents`,
+    title: `${title} — TechAgentz`,
     description,
   },
 };

@@ -11,7 +11,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Notes on building, scaling, and shipping digital products from the TechAgents team.",
+    "Notes on building, scaling, and shipping digital products from the TechAgentz team.",
   alternates: { canonical: "/blog" },
 };
 

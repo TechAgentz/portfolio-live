@@ -108,7 +108,7 @@ function MessageCard({ m }: { m: Message }) {
   const details = [m.company, m.budget && `Budget: ${m.budget}`].filter(
     Boolean,
   );
-  const mailto = `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Your message to TechAgents")}`;
+  const mailto = `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Your message to TechAgentz")}`;
   return (
     <Card className={m.read ? "" : "border-l-4 border-l-accent!"}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">

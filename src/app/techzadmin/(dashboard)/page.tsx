@@ -50,7 +50,7 @@ export default async function Dashboard() {
     <div>
       <PageHeader
         title="Dashboard"
-        subtitle="Manage every section of the TechAgents site from here."
+        subtitle="Manage every section of the TechAgentz site from here."
       />
 
       {!c.ok && (

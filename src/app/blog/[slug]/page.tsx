@@ -82,7 +82,7 @@ export default async function BlogPost({
                 <p className="mt-6">
                   <span className="font-semibold">{post.author}</span>{" "}
                   <span className="ml-1 text-muted">
-                    {post.author === "TechAgents" ? "Team" : "TechAgents Team"}
+                    {/^techagent[sz]$/i.test(post.author) ? "Team" : "TechAgentz Team"}
                   </span>
                 </p>
               )}

@@ -26,7 +26,7 @@ export default async function DashboardLayout({
             <LogoIcon className="h-9 w-9" />
             <div>
               <div className="font-display text-sm font-bold leading-tight text-white">
-                TechAgents
+                TechAgentz
               </div>
               <div className="text-[11px] text-slate-400">Admin panel</div>
             </div>
