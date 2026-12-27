@@ -28,8 +28,8 @@ export function ImageField({
   const inputRef = useRef<HTMLInputElement>(null);
   useUploading(busy);
 
-  // avatars/team are small; covers larger
-  const maxDim = folder === "team" || folder === "avatars" ? 640 : 1600;
+  // avatars are small; covers larger
+  const maxDim = folder === "avatars" ? 640 : 1600;
 
   async function upload(file: File) {
     setBusy(true);

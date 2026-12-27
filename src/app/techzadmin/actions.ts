@@ -69,7 +69,6 @@ const csv = (s: string) =>
   s.split(",").map((t) => t.trim()).filter(Boolean);
 const lines = (s: string) =>
   s.split("\n").map((l) => l.trim()).filter(Boolean);
-const nullable = (s: string) => (s === "" ? null : s);
 
 /** A field that can't be left empty. */
 function need(fd: FormData, k: string, label: string) {
@@ -109,34 +108,6 @@ function freeSlug(title: string, fallback: string, rows: { slug: string }[]) {
 }
 
 const slugOnly = { select: { slug: true } } as const;
-
-// ============================ MEMBERS ============================
-export async function saveMember(fd: FormData) {
-  return saving(async () => {
-    const id = str(fd, "id");
-    const data = {
-      name: need(fd, "name", "Name"),
-      role: need(fd, "role", "Role"),
-      bio: need(fd, "bio", "Bio"),
-      photo: need(fd, "photo", "Photo"),
-      skills: csv(str(fd, "skills")),
-      linkedin: nullable(link(fd, "linkedin", "LinkedIn")),
-      github: nullable(link(fd, "github", "GitHub")),
-      twitter: nullable(link(fd, "twitter", "X (Twitter)")),
-      order: num(fd, "order"),
-    };
-    if (id) await prisma.member.update({ where: { id }, data });
-    else await prisma.member.create({ data });
-    revalidateAll("/techzadmin/team");
-    return "/techzadmin/team?flash=saved";
-  });
-}
-
-export async function deleteMember(fd: FormData) {
-  await requireAdmin();
-  await prisma.member.deleteMany({ where: { id: str(fd, "id") } });
-  revalidateAll("/techzadmin/team");
-}
 
 // ============================ PROJECTS ============================
 export async function saveProject(fd: FormData) {
@@ -320,30 +291,6 @@ export async function deleteExpertise(fd: FormData) {
   revalidateAll("/techzadmin/expertise");
 }
 
-// ============================ PROCESS ============================
-export async function saveProcess(fd: FormData) {
-  return saving(async () => {
-    const id = str(fd, "id");
-    const data = {
-      step: str(fd, "step"),
-      title: need(fd, "title", "Title"),
-      body: need(fd, "body", "Body"),
-      icon: str(fd, "icon"),
-      order: num(fd, "order"),
-    };
-    if (id) await prisma.processStep.update({ where: { id }, data });
-    else await prisma.processStep.create({ data });
-    revalidateAll("/techzadmin/process");
-    return "/techzadmin/process?flash=saved";
-  });
-}
-
-export async function deleteProcess(fd: FormData) {
-  await requireAdmin();
-  await prisma.processStep.deleteMany({ where: { id: str(fd, "id") } });
-  revalidateAll("/techzadmin/process");
-}
-
 // ============================ RESOURCES (catalogs/brochures) ============================
 export async function saveResource(fd: FormData) {
   return saving(async () => {
@@ -368,29 +315,6 @@ export async function deleteResource(fd: FormData) {
   await requireAdmin();
   await prisma.resource.deleteMany({ where: { id: str(fd, "id") } });
   revalidateAll("/techzadmin/resources");
-}
-
-// ============================ VALUES ============================
-export async function saveValue(fd: FormData) {
-  return saving(async () => {
-    const id = str(fd, "id");
-    const data = {
-      icon: str(fd, "icon"),
-      title: need(fd, "title", "Title"),
-      body: need(fd, "body", "Body"),
-      order: num(fd, "order"),
-    };
-    if (id) await prisma.value.update({ where: { id }, data });
-    else await prisma.value.create({ data });
-    revalidateAll("/techzadmin/values");
-    return "/techzadmin/values?flash=saved";
-  });
-}
-
-export async function deleteValue(fd: FormData) {
-  await requireAdmin();
-  await prisma.value.deleteMany({ where: { id: str(fd, "id") } });
-  revalidateAll("/techzadmin/values");
 }
 
 // ============================ SECTION HEADINGS ============================

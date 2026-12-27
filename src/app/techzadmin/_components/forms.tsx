@@ -30,36 +30,6 @@ function Order({ record, nextOrder = 0 }: { record?: { order?: number }; nextOrd
 const j = (v: unknown): string =>
   Array.isArray(v) ? (v as unknown[]).join(", ") : "";
 
-// ---------------- Member ----------------
-type MemberRow = {
-  id?: string; name?: string; role?: string; bio?: string; photo?: string;
-  skills?: unknown; linkedin?: string | null; github?: string | null;
-  twitter?: string | null; order?: number;
-};
-export function MemberForm({ record, nextOrder, action }: { record?: MemberRow; nextOrder?: number; action: SaveAction }) {
-  return (
-    <Card>
-      <AdminForm action={action}>
-        {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Name" name="name" defaultValue={record?.name} required />
-          <Field label="Role" name="role" defaultValue={record?.role} required />
-        </div>
-        <Textarea label="Bio" name="bio" defaultValue={record?.bio} required />
-        <ImageField label="Photo" name="photo" defaultValue={record?.photo} folder="team" aspect="aspect-[4/5]" required />
-        <Field label="Skills" name="skills" defaultValue={j(record?.skills)} hint="Comma-separated, e.g. TypeScript, Next.js, AWS" />
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="LinkedIn URL" name="linkedin" defaultValue={record?.linkedin ?? ""} />
-          <Field label="GitHub URL" name="github" defaultValue={record?.github ?? ""} />
-          <Field label="X (Twitter) URL" name="twitter" defaultValue={record?.twitter ?? ""} />
-        </div>
-        <Order record={record} nextOrder={nextOrder} />
-        <Actions cancelHref="/techzadmin/team" />
-      </AdminForm>
-    </Card>
-  );
-}
-
 // ---------------- Project ----------------
 type ProjectRow = {
   id?: string; title?: string; category?: string; year?: string;
@@ -246,28 +216,6 @@ export function ExpertiseForm({ record, nextOrder, action }: { record?: Expertis
   );
 }
 
-// ---------------- Process ----------------
-type ProcessRow = {
-  id?: string; step?: string; title?: string; body?: string; icon?: string; order?: number;
-};
-export function ProcessForm({ record, nextOrder, action }: { record?: ProcessRow; nextOrder?: number; action: SaveAction }) {
-  return (
-    <Card>
-      <AdminForm action={action}>
-        {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Step" name="step" defaultValue={record?.step} hint="e.g. 01" />
-          <Field label="Title" name="title" defaultValue={record?.title} required />
-          <Field label="Icon" name="icon" defaultValue={record?.icon} hint="search, pen, code, rocket, trend" />
-        </div>
-        <Textarea label="Body" name="body" defaultValue={record?.body} required />
-        <Order record={record} nextOrder={nextOrder} />
-        <Actions cancelHref="/techzadmin/process" />
-      </AdminForm>
-    </Card>
-  );
-}
-
 // ---------------- Resource (catalog / brochure) ----------------
 type ResourceRow = {
   id?: string; title?: string; description?: string; kind?: string;
@@ -303,27 +251,6 @@ export function ResourceForm({ record, nextOrder, action }: { record?: ResourceR
         <ImageField label="Cover thumbnail" name="cover" defaultValue={record?.cover} folder="resources" aspect="aspect-[4/5]" />
         <Order record={record} nextOrder={nextOrder} />
         <Actions cancelHref="/techzadmin/resources" />
-      </AdminForm>
-    </Card>
-  );
-}
-
-// ---------------- Value (About cards) ----------------
-type ValueRow = {
-  id?: string; icon?: string; title?: string; body?: string; order?: number;
-};
-export function ValueForm({ record, nextOrder, action }: { record?: ValueRow; nextOrder?: number; action: SaveAction }) {
-  return (
-    <Card>
-      <AdminForm action={action}>
-        {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Title" name="title" defaultValue={record?.title} required />
-          <Field label="Icon" name="icon" defaultValue={record?.icon} hint="target, layers, shield, zap, sparkles, trend" />
-        </div>
-        <Textarea label="Body" name="body" defaultValue={record?.body} required />
-        <Order record={record} nextOrder={nextOrder} />
-        <Actions cancelHref="/techzadmin/values" />
       </AdminForm>
     </Card>
   );

@@ -28,14 +28,6 @@ const groups: { title?: string; items: Item[] }[] = [
     ],
   },
   {
-    title: "Not on your site now",
-    items: [
-      { href: "/techzadmin/team", label: "Team" },
-      { href: "/techzadmin/process", label: "Process" },
-      { href: "/techzadmin/values", label: "Values" },
-    ],
-  },
-  {
     title: "Account",
     items: [{ href: "/techzadmin/password", label: "Change Password" }],
   },

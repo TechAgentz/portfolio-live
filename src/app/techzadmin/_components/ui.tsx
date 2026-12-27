@@ -177,18 +177,6 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** On the pages for parts of the old design that visitors can't see. */
-export function NotShownNote() {
-  return (
-    <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-      <b>Not on your site right now.</b>{" "}
-      The current design doesn&apos;t have this
-      section, so changes here won&apos;t be seen by visitors. Your content is kept in
-      case you want it back.
-    </div>
-  );
-}
-
 /** The small picture in a list, or an empty box if there isn't one. */
 export function Thumb({ src, wide }: { src: string; wide?: boolean }) {
   const size = `h-11 shrink-0 rounded-lg ${wide ? "w-16" : "w-11"}`;
