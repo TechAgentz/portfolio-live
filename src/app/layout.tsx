@@ -64,7 +64,7 @@ const orgJsonLd = {
   email: site.email,
   telephone: site.phone,
   description,
-  sameAs: [site.linkedin, site.github, site.twitter],
+  sameAs: [site.linkedin, site.github, site.twitter].filter(Boolean),
   slogan: site.headline,
   knowsAbout: [
     "Web Development",

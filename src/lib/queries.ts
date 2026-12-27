@@ -28,20 +28,41 @@ import {
   type Value,
 } from "@/data/site";
 
+/** Couldn't reach the database at all, as opposed to a bad or missing table. */
+const isConnectionError = (err: unknown) => {
+  const e = err as { name?: string; code?: string; errorCode?: string };
+  return (
+    e?.name === "PrismaClientInitializationError" ||
+    ["P1001", "P1002", "P1008", "P1017", "P2024"].includes(e?.code ?? e?.errorCode ?? "")
+  );
+};
+
 /**
- * Every query falls back to the bundled static data if the database is
- * unreachable or empty. This keeps the site rendering during local dev
- * without a DB, on a fresh (unseeded) database, and on any transient
- * connection failure.
+ * The bundled static data stands in when there is no database (local dev), a
+ * table is missing, or the database can't be reached while building.
+ *
+ * On the running site an unreachable database is retried, then thrown: Next
+ * then keeps serving the last good copy of the page. Returning the static data
+ * there would publish it over the real content until the next refresh.
  */
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   if (!process.env.DATABASE_URL) return fallback;
-  try {
-    return await fn();
-  } catch (err) {
-    console.error("[queries] DB read failed, using static fallback:", err);
-    return fallback;
+  for (const wait of [300, 1000, 0]) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (isConnectionError(err)) {
+        if (wait) {
+          await new Promise((r) => setTimeout(r, wait));
+          continue;
+        }
+        if (process.env.NEXT_PHASE !== "phase-production-build") throw err;
+      }
+      console.error("[queries] DB read failed, using static fallback:", err);
+      return fallback;
+    }
   }
+  return fallback;
 }
 
 const arr = <T>(v: unknown, f: T[] = []): T[] => (Array.isArray(v) ? (v as T[]) : f);
