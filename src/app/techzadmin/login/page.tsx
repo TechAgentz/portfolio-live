@@ -1,36 +1,49 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { LogoIcon } from "@/components/Logo";
+import { useReady } from "../_components/AdminForm";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const ready = useReady();
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     setError("");
     const fd = new FormData(e.currentTarget);
-    const res = await signIn("credentials", {
-      email: String(fd.get("email")),
-      password: String(fd.get("password")),
-      redirect: false,
-    });
-    setLoading(false);
-    if (res?.error) {
-      setError("Invalid email or password.");
+    let problem: string | null | undefined;
+    try {
+      const res = await signIn("credentials", {
+        email: String(fd.get("email")),
+        password: String(fd.get("password")),
+        redirect: false,
+      });
+      problem = res ? res.error : "Offline";
+    } catch {
+      problem = "Offline";
+    }
+    if (problem) {
+      setLoading(false);
+      setError(
+        problem === "CredentialsSignin"
+          ? "That email or password isn't right."
+          : problem === "TooManyTries"
+            ? "Too many tries. Wait 15 minutes, then try again."
+            : "Couldn't sign in right now. Check your internet and try again.",
+      );
       return;
     }
-    router.push("/techzadmin");
-    router.refresh();
+    // A full load, so nothing from before signing in is reused.
+    window.location.assign("/techzadmin");
   }
 
   return (
-    <div className="theme-light grid min-h-screen place-items-center bg-surface px-5">
+    <div className="theme-light grid min-h-screen place-items-center bg-background px-5">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex items-center gap-2.5">
           <LogoIcon className="h-10 w-10" />
@@ -45,18 +58,21 @@ export default function LoginPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
           <h1 className="font-display text-xl font-bold">Sign in</h1>
           <p className="mt-1 text-sm text-muted">
-            Enter your admin credentials to continue.
+            Use your admin email and password.
           </p>
 
-          <form onSubmit={onSubmit} className="mt-6 space-y-4">
+          <Suspense fallback={null}>
+            <PasswordChanged />
+          </Suspense>
+
+          <form method="post" onSubmit={onSubmit} className="mt-6 space-y-4">
             <label className="block">
               <span className="mb-1.5 block text-sm font-medium">Email</span>
               <input
                 name="email"
                 type="email"
                 required
-                autoComplete="email"
-                placeholder="admin@techagents.dev"
+                autoComplete="username"
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition-all focus:border-accent focus:ring-4 focus:ring-[var(--ring)]"
               />
             </label>
@@ -67,20 +83,19 @@ export default function LoginPage() {
                 type="password"
                 required
                 autoComplete="current-password"
-                placeholder="••••••••"
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition-all focus:border-accent focus:ring-4 focus:ring-[var(--ring)]"
               />
             </label>
 
             {error && (
-              <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
                 {error}
               </p>
             )}
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={!ready || loading}
               className="btn btn-accent w-full disabled:opacity-70"
             >
               {loading ? (
@@ -100,5 +115,14 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+function PasswordChanged() {
+  if (!useSearchParams().has("changed")) return null;
+  return (
+    <p className="mt-4 rounded-lg bg-accent-soft px-3 py-2 text-sm">
+      Your password was changed. Sign in with the new one.
+    </p>
   );
 }

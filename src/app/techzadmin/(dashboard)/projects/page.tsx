@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireSignIn } from "@/lib/session";
-import { PageHeader } from "../../_components/ui";
+import { PageHeader, Thumb } from "../../_components/ui";
 import { AdminList, AdminRow } from "../../_components/AdminRow";
 import { deleteProject } from "../../actions";
 
@@ -14,14 +14,17 @@ export default async function ProjectsList() {
     <div>
       <PageHeader
         title="Projects"
-        subtitle="Featured work shown in the portfolio grid + detail modals."
+        subtitle="Your work on the homepage. The first four are shown large, the rest in a list below."
         action={
-          <Link href="/techzadmin/projects/new" className="btn btn-accent text-sm">
+          <Link href="/techzadmin/projects/new" className="btn btn-accent">
             Add new
           </Link>
         }
       />
-      <AdminList empty={rows.length === 0}>
+      <AdminList
+        empty={rows.length === 0}
+        emptyNote="Until then, your site shows the projects it was built with."
+      >
         {rows.map((p) => (
           <AdminRow
             key={p.id}
@@ -30,10 +33,7 @@ export default async function ProjectsList() {
             meta={`${p.category} · ${p.year}`}
             editHref={`/techzadmin/projects/${p.id}`}
             deleteAction={deleteProject}
-            thumb={
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.cover} alt="" className="h-11 w-16 shrink-0 rounded-lg object-cover" />
-            }
+            thumb={<Thumb src={p.cover} wide />}
           />
         ))}
       </AdminList>

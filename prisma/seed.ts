@@ -23,15 +23,22 @@ async function main() {
   const email = (process.env.ADMIN_EMAIL || "admin@techagents.dev")
     .toLowerCase()
     .trim();
-  const password = process.env.ADMIN_PASSWORD || "change-this-password";
   const name = process.env.ADMIN_NAME || "TechAgentz Admin";
-  const passwordHash = await bcrypt.hash(password, 10);
-
-  await prisma.user.upsert({
-    where: { email },
-    update: { name, passwordHash },
-    create: { email, name, passwordHash, role: "admin" },
-  });
+  const password = process.env.ADMIN_PASSWORD || "";
+  const exists = await prisma.user.findUnique({ where: { email } });
+  if (password) {
+    // This code is public, so the sample password in it must never be used.
+    if (password.length < 12 || password === "change-this-password")
+      throw new Error("ADMIN_PASSWORD must be your own, with 12 characters or more.");
+    const passwordHash = await bcrypt.hash(password, 10);
+    await prisma.user.upsert({
+      where: { email },
+      update: { name, passwordHash },
+      create: { email, name, passwordHash, role: "admin" },
+    });
+  } else if (!exists) {
+    throw new Error("Set ADMIN_PASSWORD to create the admin user.");
+  } // otherwise the current password stays
   console.log(`✓ Admin user ready: ${email}`);
 
   // ---- Settings (singleton) ----

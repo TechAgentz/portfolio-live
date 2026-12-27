@@ -3,9 +3,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./fonts.css";
 import "./globals.css";
-import { site } from "@/data/site";
+import { site, siteUrl } from "@/data/site";
 
-const siteUrl = "https://www.techagentz.online";
 const title = `${site.name} — We Build Exceptional Digital Experiences`;
 const description = site.intro;
 
@@ -56,26 +55,6 @@ export const viewport = {
   colorScheme: "light",
 };
 
-const orgJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: site.name,
-  url: siteUrl,
-  email: site.email,
-  telephone: site.phone,
-  description,
-  sameAs: [site.linkedin, site.github, site.twitter].filter(Boolean),
-  slogan: site.headline,
-  knowsAbout: [
-    "Web Development",
-    "Mobile App Development",
-    "Cloud Engineering",
-    "DevOps",
-    "AI Engineering",
-    "Product Design",
-  ],
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -99,10 +78,6 @@ export default function RootLayout({
         {children}
         <Analytics />
         <SpeedInsights />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
-        />
       </body>
     </html>
   );

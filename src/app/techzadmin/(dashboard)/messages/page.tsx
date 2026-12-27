@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { requireSignIn } from "@/lib/session";
 import { Card, PageHeader } from "../../_components/ui";
 import { DeleteButton } from "../../_components/DeleteButton";
-import { deleteMessage, setMessageRead } from "../../actions";
+import { deleteMessage } from "../../actions";
+import { ReadButton } from "../../_components/ReadButton";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ export default async function Messages({
           className="mt-6 flex items-center justify-between text-sm"
         >
           {page > 1 ? (
-            <Link href={`?page=${page - 1}`} className="btn btn-ghost text-sm">
+            <Link href={`?page=${page - 1}`} className="btn btn-ghost">
               Newer
             </Link>
           ) : (
@@ -92,7 +93,7 @@ export default async function Messages({
             Page {page} of {pages}
           </span>
           {page < pages ? (
-            <Link href={`?page=${page + 1}`} className="btn btn-ghost text-sm">
+            <Link href={`?page=${page + 1}`} className="btn btn-ghost">
               Older
             </Link>
           ) : (
@@ -144,16 +145,7 @@ function MessageCard({ m }: { m: Message }) {
         <a href={mailto} className="text-sm font-semibold text-accent">
           Reply by email
         </a>
-        <form action={setMessageRead}>
-          <input type="hidden" name="id" value={m.id} />
-          <input type="hidden" name="read" value={String(!m.read)} />
-          <button
-            type="submit"
-            className="text-sm font-medium text-muted hover:text-accent"
-          >
-            {m.read ? "Mark as unread" : "Mark as read"}
-          </button>
-        </form>
+        <ReadButton id={m.id} read={m.read} />
         <span className="ml-auto">
           <DeleteButton
             id={m.id}

@@ -26,7 +26,7 @@ export function DeleteButton({
         await action(fd);
         toast(name ? `Deleted “${name}”` : "Deleted", "success");
       } catch {
-        toast("Delete failed — please try again.", "error");
+        toast("Couldn't delete it. Refresh the page and try again.", "error");
       }
       setOpen(false);
     });
@@ -37,7 +37,8 @@ export function DeleteButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-sm font-medium text-red-600 transition-colors hover:text-red-700"
+        aria-label={name ? `${label} ${name}` : label}
+        className="px-2 py-2 text-sm font-medium text-red-600 transition-colors hover:text-red-700"
       >
         {label}
       </button>

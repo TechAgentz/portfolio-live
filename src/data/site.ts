@@ -1,3 +1,6 @@
+/** The live address, used in search-engine data and the sitemap. */
+export const siteUrl = "https://www.techagentz.online";
+
 export const site = {
   name: "TechAgentz",
   brandMark: "TA",

@@ -14,9 +14,9 @@ export default async function ExpertiseList() {
     <div>
       <PageHeader
         title="Expertise"
-        subtitle="Skill groups and bars shown in the Our Expertise section."
+        subtitle="The skill lists under the services on your homepage."
         action={
-          <Link href="/techzadmin/expertise/new" className="btn btn-accent text-sm">
+          <Link href="/techzadmin/expertise/new" className="btn btn-accent">
             Add new
           </Link>
         }
@@ -29,7 +29,7 @@ export default async function ExpertiseList() {
               key={g.id}
               id={g.id}
               title={g.title}
-              meta={`${skills.length} skills · icon: ${g.icon}`}
+              meta={`${skills.length} ${skills.length === 1 ? "skill" : "skills"}`}
               editHref={`/techzadmin/expertise/${g.id}`}
               deleteAction={deleteExpertise}
             />

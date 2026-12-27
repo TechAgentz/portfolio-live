@@ -9,6 +9,7 @@ export function Field({
   placeholder,
   required,
   hint,
+  autoComplete,
 }: {
   label: string;
   name: string;
@@ -17,6 +18,7 @@ export function Field({
   placeholder?: string;
   required?: boolean;
   hint?: string;
+  autoComplete?: string;
 }) {
   return (
     <label className="block">
@@ -30,6 +32,7 @@ export function Field({
         defaultValue={defaultValue}
         placeholder={placeholder}
         required={required}
+        autoComplete={autoComplete}
         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-accent focus:ring-4 focus:ring-[var(--ring)]"
       />
       {hint && <span className="mt-1 block text-xs text-faint">{hint}</span>}
@@ -126,7 +129,7 @@ export function Toggle({
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
-        className="h-4 w-4 rounded border-slate-200 text-accent focus:ring-accent"
+        className="h-4 w-4 accent-accent"
       />
       <span className="text-sm font-medium">{label}</span>
     </label>
@@ -167,9 +170,32 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent"
+      className="mb-2 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent"
     >
       ← {label}
     </Link>
+  );
+}
+
+/** On the pages for parts of the old design that visitors can't see. */
+export function NotShownNote() {
+  return (
+    <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+      <b>Not on your site right now.</b>{" "}
+      The current design doesn&apos;t have this
+      section, so changes here won&apos;t be seen by visitors. Your content is kept in
+      case you want it back.
+    </div>
+  );
+}
+
+/** The small picture in a list, or an empty box if there isn't one. */
+export function Thumb({ src, wide }: { src: string; wide?: boolean }) {
+  const size = `h-11 shrink-0 rounded-lg ${wide ? "w-16" : "w-11"}`;
+  return src ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" className={`${size} object-cover`} />
+  ) : (
+    <span className={`${size} border border-dashed border-slate-300`} />
   );
 }

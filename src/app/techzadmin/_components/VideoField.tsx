@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useUploading } from "./AdminForm";
+import { uploadFile } from "./upload";
 
 type CapturableVideo = HTMLVideoElement & {
   captureStream?: () => MediaStream;
@@ -40,6 +42,7 @@ export function VideoField({
   const [pct, setPct] = useState(0);
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  useUploading(busy);
 
   async function compress(
     file: File,
@@ -92,6 +95,13 @@ export function VideoField({
       const chunks: BlobPart[] = [];
       recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
 
+      // Browsers stop drawing in a hidden tab, which would freeze the picture.
+      let hidden = document.hidden;
+      const onHide = () => {
+        hidden ||= document.hidden;
+      };
+      document.addEventListener("visibilitychange", onHide);
+
       let raf = 0;
       const draw = () => {
         ctx.drawImage(video, 0, 0, w, h);
@@ -103,17 +113,30 @@ export function VideoField({
         recorder.onstop = () => resolve(new Blob(chunks, { type: mime }));
       });
 
-      recorder.start(250);
-      await video.play();
-      draw();
-
-      await new Promise<void>((res) => {
-        video.onended = () => res();
-      });
-      cancelAnimationFrame(raf);
-      recorder.stop();
+      try {
+        await new Promise<void>((res, rej) => {
+          video.onended = () => res();
+          video.onerror = () => rej(new Error("Cannot play video"));
+          // Give up if it stops moving, so Save is never blocked for good.
+          let last = -1;
+          let still = 0;
+          const watch = setInterval(() => {
+            still = video.currentTime === last ? still + 1 : 0;
+            last = video.currentTime;
+            if (hidden || still >= 10) rej(new Error("Stopped"));
+            if (hidden || still >= 10 || video.ended) clearInterval(watch);
+          }, 1000);
+          recorder.start(250);
+          video.play().then(draw, rej);
+        });
+      } finally {
+        document.removeEventListener("visibilitychange", onHide);
+        cancelAnimationFrame(raf);
+        video.pause();
+        if (recorder.state !== "inactive") recorder.stop();
+        URL.revokeObjectURL(video.src);
+      }
       const out = await done;
-      URL.revokeObjectURL(video.src);
 
       // Only keep the compressed version if it actually saved space.
       if (out.size > 0 && out.size < file.size) {
@@ -130,16 +153,10 @@ export function VideoField({
     setError("");
     setPct(0);
     try {
-      setPhase("Compressing… (plays through once)");
+      setPhase("Making it smaller. This takes as long as the video, so stay on this tab.");
       const out = await compress(file, (p) => setPct(Math.round(p * 100)));
       setPhase("Uploading…");
-      const fd = new FormData();
-      fd.append("file", out.blob, out.name);
-      fd.append("folder", folder);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed");
-      setUrl(data.url);
+      setUrl(await uploadFile(out.blob, out.name, folder));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -154,7 +171,7 @@ export function VideoField({
       <span className="mb-1.5 block text-sm font-medium text-foreground">
         {label}
         <span className="ml-2 text-xs font-normal text-faint">
-          optional · compressed before upload · max 50MB after
+          optional · made smaller first, then up to 50 MB
         </span>
       </span>
 
@@ -166,12 +183,14 @@ export function VideoField({
         />
       )}
 
-      <div
-        onClick={() => !busy && inputRef.current?.click()}
-        className={`grid cursor-pointer place-items-center rounded-lg border border-dashed px-4 py-4 text-center text-sm transition-colors ${
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => inputRef.current?.click()}
+        className={`grid w-full cursor-pointer place-items-center rounded-lg border border-dashed px-4 py-4 text-center text-sm transition-colors ${
           busy
             ? "border-accent bg-accent-soft"
-            : "border-slate-300 hover:border-accent/50"
+            : "border-slate-400 hover:border-accent"
         }`}
       >
         {busy ? (
@@ -193,10 +212,10 @@ export function VideoField({
           <span className="text-muted">
             <b className="text-accent">{url ? "Replace video" : "Click to upload video"}</b>
             <br />
-            <span className="text-xs text-faint">MP4, WebM, MOV</span>
+            <span className="text-xs text-faint">MP4, WebM or MOV</span>
           </span>
         )}
-      </div>
+      </button>
 
       {url && !busy && (
         <button
@@ -207,7 +226,7 @@ export function VideoField({
           Remove video
         </button>
       )}
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-xs text-red-600">{error}</p>}
 
       <input
         ref={inputRef}

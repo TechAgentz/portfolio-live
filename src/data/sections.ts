@@ -89,19 +89,16 @@ export const sectionDefaults: Record<SectionKey, SectionHeadingData> = {
   },
 };
 
-export const sectionOrder: SectionKey[] = [
-  "about", "team", "expertise", "services", "work", "process", "testimonials", "resources", "blog", "contact",
-];
+/** The headings the current design shows. Only these can be edited. */
+export const shownSections = [
+  "expertise", "work", "testimonials", "resources", "contact", "services",
+] as const satisfies readonly SectionKey[];
 
-export const sectionLabels: Record<SectionKey, string> = {
-  about: "About",
-  team: "Team",
-  expertise: "Expertise",
+export const sectionLabels: Record<(typeof shownSections)[number], string> = {
+  expertise: "Homepage: Expertise",
+  work: "Homepage: Featured work",
+  testimonials: "Homepage: Testimonials",
+  resources: "Homepage: Catalogs & brochures",
+  contact: "Homepage: Contact",
   services: "Services page",
-  work: "Featured Work",
-  process: "Process",
-  testimonials: "Testimonials",
-  resources: "Resources (Catalogs/Brochures)",
-  blog: "Blog",
-  contact: "Contact",
 };

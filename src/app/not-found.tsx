@@ -1,10 +1,16 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getSettings } from "@/lib/queries";
+import { services as builtIn } from "@/data/services";
+import { getServices, getSettings } from "@/lib/queries";
 
 export default async function NotFound() {
-  const settings = await getSettings();
+  // Next builds this into every page, the admin sign-in included, so a database
+  // problem here must not take them down.
+  const [settings, services] = await Promise.all([
+    getSettings().catch(() => undefined),
+    getServices().catch(() => builtIn),
+  ]);
   return (
     <>
       <Navbar />
@@ -17,7 +23,7 @@ export default async function NotFound() {
           Go to the homepage
         </Link>
       </main>
-      <Footer settings={settings} />
+      <Footer settings={settings} services={services} />
     </>
   );
 }

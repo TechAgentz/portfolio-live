@@ -1,7 +1,8 @@
-/** The public site is light; the admin keeps its own browser chrome colours. */
-export const viewport = {
-  themeColor: "#06060f",
-  colorScheme: "dark",
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Admin",
+  robots: { index: false, follow: false },
 };
 
 export default function AdminLayout({

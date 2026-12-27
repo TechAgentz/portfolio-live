@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useUploading } from "./AdminForm";
+import { uploadFile } from "./upload";
 
 function humanSize(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
@@ -32,18 +34,13 @@ export function FileField({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  useUploading(busy);
 
   async function upload(file: File) {
     setBusy(true);
     setError("");
     try {
-      const fd = new FormData();
-      fd.append("file", file, file.name);
-      fd.append("folder", folder);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed");
-      setUrl(data.url);
+      setUrl(await uploadFile(file, file.name, folder));
       setSize(humanSize(file.size));
     } catch (e) {
       setError((e as Error).message);
@@ -52,14 +49,12 @@ export function FileField({
     }
   }
 
-  const fileName = url ? decodeURIComponent(url.split("/").pop() ?? "") : "";
-
   return (
     <div>
       <span className="mb-1.5 block text-sm font-medium text-foreground">
         {label}
         {required && <span className="text-accent"> *</span>}
-        <span className="ml-2 text-xs font-normal text-faint">PDF, DOC, DOCX · max 20MB</span>
+        <span className="ml-2 text-xs font-normal text-faint">up to 20 MB</span>
       </span>
 
       {url && !busy && (
@@ -70,16 +65,18 @@ export function FileField({
             rel="noopener noreferrer"
             className="truncate font-medium text-accent hover:underline"
           >
-            {fileName || "View file"}
+            View the current file
           </a>
           {size && <span className="shrink-0 text-xs text-faint">{size}</span>}
         </div>
       )}
 
-      <div
-        onClick={() => !busy && inputRef.current?.click()}
-        className={`grid cursor-pointer place-items-center rounded-lg border border-dashed px-4 py-4 text-center text-sm transition-colors ${
-          busy ? "border-accent bg-accent-soft" : "border-slate-300 hover:border-accent/50"
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => inputRef.current?.click()}
+        className={`grid w-full cursor-pointer place-items-center rounded-lg border border-dashed px-4 py-4 text-center text-sm transition-colors ${
+          busy ? "border-accent bg-accent-soft" : "border-slate-400 hover:border-accent"
         }`}
       >
         {busy ? (
@@ -91,10 +88,10 @@ export function FileField({
           <span className="text-muted">
             <b className="text-accent">{url ? "Replace file" : "Click to upload"}</b>
             <br />
-            <span className="text-xs text-faint">PDF, DOC, or DOCX</span>
+            <span className="text-xs text-faint">PDF or Word</span>
           </span>
         )}
-      </div>
+      </button>
 
       {url && !busy && (
         <button
@@ -108,7 +105,7 @@ export function FileField({
           Remove file
         </button>
       )}
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-xs text-red-600">{error}</p>}
 
       <input
         ref={inputRef}

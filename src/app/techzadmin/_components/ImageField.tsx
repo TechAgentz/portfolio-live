@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useUploading } from "./AdminForm";
+import { shrinkImage, uploadFile } from "./upload";
 
 export function ImageField({
   label,
@@ -9,6 +11,7 @@ export function ImageField({
   folder = "misc",
   required,
   aspect = "aspect-video",
+  hint,
 }: {
   label: string;
   name: string;
@@ -16,73 +19,23 @@ export function ImageField({
   folder?: string;
   required?: boolean;
   aspect?: string;
+  hint?: string;
 }) {
   const [url, setUrl] = useState(defaultValue);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  useUploading(busy);
 
   // avatars/team are small; covers larger
   const maxDim = folder === "team" || folder === "avatars" ? 640 : 1600;
-
-  // Resize + re-encode to WebP in the browser before upload. SVG/GIF pass
-  // through untouched (canvas would rasterize / drop animation).
-  async function compress(file: File): Promise<Blob> {
-    if (file.type === "image/svg+xml" || file.type === "image/gif") return file;
-    try {
-      const dataUrl: string = await new Promise((res, rej) => {
-        const fr = new FileReader();
-        fr.onload = () => res(fr.result as string);
-        fr.onerror = rej;
-        fr.readAsDataURL(file);
-      });
-      const img: HTMLImageElement = await new Promise((res, rej) => {
-        const i = new window.Image();
-        i.onload = () => res(i);
-        i.onerror = rej;
-        i.src = dataUrl;
-      });
-      let w = img.naturalWidth;
-      let h = img.naturalHeight;
-      if (w > maxDim || h > maxDim) {
-        const s = Math.min(maxDim / w, maxDim / h);
-        w = Math.round(w * s);
-        h = Math.round(h * s);
-      }
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return file;
-      ctx.drawImage(img, 0, 0, w, h);
-      const blob: Blob | null = await new Promise((res) =>
-        canvas.toBlob(res, "image/webp", 0.8)
-      );
-      // Only use the compressed version if it's actually smaller.
-      return blob && blob.size < file.size ? blob : file;
-    } catch {
-      return file;
-    }
-  }
 
   async function upload(file: File) {
     setBusy(true);
     setError("");
     try {
-      const optimized = await compress(file);
-      const isWebp = optimized !== file;
-      const fd = new FormData();
-      fd.append(
-        "file",
-        optimized,
-        isWebp ? "image.webp" : file.name
-      );
-      fd.append("folder", folder);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed");
-      setUrl(data.url);
+      setUrl(await uploadFile(await shrinkImage(file, maxDim), file.name, folder));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -114,7 +67,9 @@ export function ImageField({
 
         {/* Controls */}
         <div className="flex-1">
-          <div
+          <button
+            type="button"
+            aria-label={`${url ? "Replace" : "Upload"} ${label.toLowerCase()}`}
             onDragOver={(e) => {
               e.preventDefault();
               setDragOver(true);
@@ -124,11 +79,12 @@ export function ImageField({
               e.preventDefault();
               setDragOver(false);
               const f = e.dataTransfer.files?.[0];
-              if (f) upload(f);
+              if (f && !busy) upload(f);
             }}
             onClick={() => inputRef.current?.click()}
-            className={`grid cursor-pointer place-items-center rounded-lg border border-dashed px-4 py-4 text-center text-sm transition-colors ${
-              dragOver ? "border-accent bg-accent-soft" : "border-slate-200 hover:border-accent/50"
+            disabled={busy}
+            className={`grid w-full cursor-pointer place-items-center rounded-lg border border-dashed px-4 py-4 text-center text-sm transition-colors ${
+              dragOver ? "border-accent bg-accent-soft" : "border-slate-400 hover:border-accent"
             }`}
           >
             {busy ? (
@@ -138,12 +94,12 @@ export function ImageField({
               </span>
             ) : (
               <span className="text-muted">
-                <b className="text-accent">Click to upload</b> or drag &amp; drop
+                <b className="text-accent">{url ? "Replace" : "Click to upload"}</b>{" "}or drag &amp; drop
                 <br />
-                <span className="text-xs text-faint">PNG, JPG, WEBP, GIF · max 5MB</span>
+                <span className="text-xs text-faint">PNG, JPG, WebP or GIF</span>
               </span>
             )}
-          </div>
+          </button>
           <input
             ref={inputRef}
             type="file"
@@ -152,14 +108,15 @@ export function ImageField({
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) upload(f);
+              e.target.value = ""; // so the same file can be picked again
             }}
           />
 
           {url && !busy && (
             <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1 text-emerald-600">
+              <span className="inline-flex items-center gap-1 text-emerald-700">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L20 7" /></svg>
-                Image ready
+                Picture ready
               </span>
               <button
                 type="button"
@@ -170,7 +127,8 @@ export function ImageField({
               </button>
             </div>
           )}
-          {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+          {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+          {error && <p role="alert" className="mt-1 text-xs text-red-600">{error}</p>}
         </div>
       </div>
 

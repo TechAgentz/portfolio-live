@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireSignIn } from "@/lib/session";
-import { PageHeader } from "../../_components/ui";
+import { PageHeader, Thumb } from "../../_components/ui";
 import { AdminList, AdminRow } from "../../_components/AdminRow";
 import { deleteTestimonial } from "../../actions";
 
@@ -14,9 +14,9 @@ export default async function TestimonialsList() {
     <div>
       <PageHeader
         title="Testimonials"
-        subtitle="Client quotes shown in the testimonials carousel."
+        subtitle="Client quotes on the homepage. The section is hidden while this is empty."
         action={
-          <Link href="/techzadmin/testimonials/new" className="btn btn-accent text-sm">
+          <Link href="/techzadmin/testimonials/new" className="btn btn-accent">
             Add new
           </Link>
         }
@@ -26,14 +26,11 @@ export default async function TestimonialsList() {
           <AdminRow
             key={t.id}
             id={t.id}
-            title={`${t.name} — ${t.company}`}
+            title={[t.name, t.company].filter(Boolean).join(", ")}
             meta={t.quote}
             editHref={`/techzadmin/testimonials/${t.id}`}
             deleteAction={deleteTestimonial}
-            thumb={
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={t.avatar} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
-            }
+            thumb={<Thumb src={t.avatar} />}
           />
         ))}
       </AdminList>

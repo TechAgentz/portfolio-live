@@ -253,7 +253,8 @@ const staticSettings: SettingsView = {
   techStack: staticTechStack,
 };
 
-export async function getSettings(): Promise<SettingsView> {
+/** Cached per request: the page and its title both ask for it. */
+export const getSettings = cache(async (): Promise<SettingsView> => {
   return safe(async () => {
     const s = await prisma.setting.findUnique({ where: { id: "default" } });
     if (!s) return staticSettings;
@@ -279,7 +280,7 @@ export async function getSettings(): Promise<SettingsView> {
       techStack: techStack.length ? techStack : staticTechStack,
     };
   }, staticSettings);
-}
+});
 
 export async function getValues(): Promise<Value[]> {
   return safe(async () => {

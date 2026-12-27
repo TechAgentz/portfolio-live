@@ -1,4 +1,5 @@
-import { site, type SiteSettings } from "@/data/site";
+import { site, siteUrl, type SiteSettings } from "@/data/site";
+import type { Service } from "@/data/services";
 import { getServices } from "@/lib/queries";
 import ConnectButton from "./ConnectButton";
 import ContactDialog from "./ContactDialog";
@@ -22,11 +23,13 @@ const linkClass =
 
 export default async function Footer({
   settings = site as SiteSettings,
+  services: given,
 }: {
   settings?: SiteSettings;
+  services?: Service[];
 }) {
   const site = settings;
-  const services = await getServices();
+  const services = given ?? (await getServices());
   const cols = [
     company,
     {
@@ -37,8 +40,28 @@ export default async function Footer({
       })),
     },
   ];
+  // Tells search engines who the site belongs to.
+  const organization = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: site.name,
+    url: siteUrl,
+    email: site.email,
+    telephone: site.phone,
+    description: site.intro,
+    slogan: site.headline,
+    sameAs: [site.linkedin, site.twitter, site.github].filter(Boolean),
+    knowsAbout: services.map((s) => s.title),
+  };
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          // Escaped so text from the admin can't close the script tag.
+          __html: JSON.stringify(organization).replace(/</g, "\\u003c"),
+        }}
+      />
       <footer className="ink-field pb-10 pt-16 lg:pt-24">
         <div className="wrap">
           <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-12">

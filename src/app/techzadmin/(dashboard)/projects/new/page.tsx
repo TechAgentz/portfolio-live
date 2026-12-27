@@ -1,15 +1,19 @@
+import { prisma } from "@/lib/prisma";
 import { requireSignIn } from "@/lib/session";
 import { PageHeader, BackLink } from "../../../_components/ui";
 import { ProjectForm } from "../../../_components/forms";
 import { saveProject } from "../../../actions";
 
+export const dynamic = "force-dynamic";
+
 export default async function NewProject() {
   await requireSignIn();
+  const last = await prisma.project.aggregate({ _max: { order: true } });
   return (
     <div>
       <BackLink href="/techzadmin/projects" label="Back to projects" />
       <PageHeader title="Add project" />
-      <ProjectForm action={saveProject} />
+      <ProjectForm nextOrder={(last._max.order ?? -1) + 1} action={saveProject} />
     </div>
   );
 }

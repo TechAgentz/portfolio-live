@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useSyncExternalStore } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -8,11 +8,18 @@ type ToastType = "success" | "error" | "info";
 type ToastItem = { id: number; message: string; type: ToastType };
 
 let items: ToastItem[] = [];
-let listeners: Array<(i: ToastItem[]) => void> = [];
+let listeners: Array<() => void> = [];
 let counter = 1;
 
 function emit() {
-  for (const l of listeners) l(items);
+  for (const l of listeners) l();
+}
+
+function subscribe(l: () => void) {
+  listeners.push(l);
+  return () => {
+    listeners = listeners.filter((x) => x !== l);
+  };
 }
 
 export function toast(message: string, type: ToastType = "success") {
@@ -32,22 +39,15 @@ const styles: Record<ToastType, { bg: string; icon: string }> = {
 };
 
 export function Toaster() {
-  const [list, setList] = useState<ToastItem[]>([]);
-  useEffect(() => {
-    const l = (i: ToastItem[]) => setList([...i]);
-    listeners.push(l);
-    setList([...items]);
-    return () => {
-      listeners = listeners.filter((x) => x !== l);
-    };
-  }, []);
+  const list = useSyncExternalStore(subscribe, () => items, () => items);
 
   return (
     <>
       <Suspense fallback={null}>
         <FlashWatcher />
       </Suspense>
-      <div className="pointer-events-none fixed bottom-5 right-5 z-[100] flex w-[min(92vw,22rem)] flex-col gap-2">
+      <div role="status"
+        className="pointer-events-none fixed bottom-5 right-5 z-[100] flex w-[min(92vw,22rem)] flex-col gap-2">
         <AnimatePresence>
           {list.map((t) => (
             <motion.div

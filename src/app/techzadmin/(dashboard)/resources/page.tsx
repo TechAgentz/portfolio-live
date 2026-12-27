@@ -19,10 +19,10 @@ export default async function ResourcesList() {
   return (
     <div>
       <PageHeader
-        title="Resources"
-        subtitle="Catalogs, brochures, and spec sheets available for download on the site."
+        title="Catalogs & brochures"
+        subtitle="Files visitors can download from the homepage. The section is hidden while this is empty."
         action={
-          <Link href="/techzadmin/resources/new" className="btn btn-accent text-sm">
+          <Link href="/techzadmin/resources/new" className="btn btn-accent">
             Add new
           </Link>
         }

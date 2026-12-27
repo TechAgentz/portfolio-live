@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { currentAdmin } from "@/lib/session";
 import {
   ALLOWED,
   ALLOWED_VIDEO,
@@ -7,6 +6,7 @@ import {
   MAX_IMAGE_BYTES,
   MAX_VIDEO_BYTES,
   MAX_DOC_BYTES,
+  signedUpload,
   uploadToStorage,
   uploadsConfigured,
 } from "@/lib/storage";
@@ -15,43 +15,67 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
+const json = (body: unknown, status = 200) => Response.json(body, { status });
 
-export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session) return json({ error: "Unauthorized" }, 401);
-  if (!uploadsConfigured()) {
+/** Why a file can't be uploaded, or null if it can. */
+function problem(type: string, size: number) {
+  if (!ALLOWED.includes(type))
+    return json({ error: "This type of file can't be used here." }, 415);
+  const limit = ALLOWED_VIDEO.includes(type)
+    ? MAX_VIDEO_BYTES
+    : ALLOWED_DOC.includes(type)
+      ? MAX_DOC_BYTES
+      : MAX_IMAGE_BYTES;
+  if (!(size > 0)) return json({ error: "This file is empty." }, 400);
+  if (size > limit)
     return json(
-      { error: "Uploads not configured. Set SUPABASE_SERVICE_ROLE_KEY." },
-      501
-    );
-  }
-
-  const form = await req.formData().catch(() => null);
-  const file = form?.get("file");
-  const folder = String(form?.get("folder") ?? "misc");
-  if (!(file instanceof File)) return json({ error: "No file provided." }, 400);
-  if (!ALLOWED.includes(file.type))
-    return json({ error: `Unsupported type: ${file.type}` }, 415);
-  const isVideo = ALLOWED_VIDEO.includes(file.type);
-  const isDoc = ALLOWED_DOC.includes(file.type);
-  const limit = isVideo ? MAX_VIDEO_BYTES : isDoc ? MAX_DOC_BYTES : MAX_IMAGE_BYTES;
-  if (file.size > limit)
-    return json(
-      { error: `File exceeds ${Math.round(limit / 1024 / 1024)}MB.` },
+      { error: `This file is too large. The limit is ${limit / 1024 / 1024} MB.` },
       413
     );
+  return null;
+}
 
+/**
+ * Small files are sent here as a form. For a large one the browser sends just
+ * its type and size as JSON, and gets a link to upload it straight to storage.
+ */
+export async function POST(req: Request) {
   try {
-    const buf = Buffer.from(await file.arrayBuffer());
-    const url = await uploadToStorage(buf, file.type, folder);
-    return json({ url });
-  } catch (e) {
-    return json({ error: String((e as Error).message).slice(0, 300) }, 502);
+    if (!(await currentAdmin()))
+      return json(
+        { error: "You've been signed out. Sign in again in a new tab, then try again." },
+        401
+      );
+    if (!uploadsConfigured())
+      return json(
+        { error: "Uploads aren't set up: SUPABASE_SERVICE_ROLE_KEY is missing in Vercel." },
+        501
+      );
+
+    if (req.headers.get("content-type")?.startsWith("application/json")) {
+      const body = await req.json().catch(() => null);
+      const type = String(body?.type ?? "");
+      return (
+        problem(type, Number(body?.size)) ??
+        json(await signedUpload(type, String(body?.folder ?? "")))
+      );
+    }
+
+    const form = await req.formData().catch(() => null);
+    const file = form?.get("file");
+    if (!(file instanceof File)) return json({ error: "No file was sent." }, 400);
+    return (
+      problem(file.type, file.size) ??
+      json({
+        url: await uploadToStorage(
+          Buffer.from(await file.arrayBuffer()),
+          file.type,
+          String(form?.get("folder") ?? "")
+        ),
+      })
+    );
+  } catch (err) {
+    console.error("[upload] Failed:", err);
+    return json({ error: "Upload failed. Please try again." }, 502);
   }
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireSignIn } from "@/lib/session";
-import { PageHeader } from "../../_components/ui";
+import { PageHeader, NotShownNote } from "../../_components/ui";
 import { AdminList, AdminRow } from "../../_components/AdminRow";
 import { deleteProcess } from "../../actions";
 
@@ -14,13 +14,14 @@ export default async function ProcessList() {
     <div>
       <PageHeader
         title="Process"
-        subtitle="The step-by-step timeline shown in the How We Work section."
+        subtitle="The steps you follow with a client."
         action={
-          <Link href="/techzadmin/process/new" className="btn btn-accent text-sm">
+          <Link href="/techzadmin/process/new" className="btn btn-accent">
             Add new
           </Link>
         }
       />
+      <NotShownNote />
       <AdminList empty={rows.length === 0}>
         {rows.map((s) => (
           <AdminRow

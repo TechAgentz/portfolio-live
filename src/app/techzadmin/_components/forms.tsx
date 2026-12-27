@@ -1,19 +1,29 @@
 import Link from "next/link";
 import { Field, Textarea, Toggle, Card, Select } from "./ui";
+import { AdminForm, type SaveResult } from "./AdminForm";
 import { SubmitButton } from "./SubmitButton";
 import { ImageField } from "./ImageField";
 import { GalleryField } from "./GalleryField";
 import { VideoField } from "./VideoField";
 import { FileField } from "./FileField";
 
+type SaveAction = (fd: FormData) => Promise<SaveResult>;
+
 function Actions({ cancelHref }: { cancelHref: string }) {
   return (
     <div className="flex items-center gap-3 pt-2">
       <SubmitButton />
-      <Link href={cancelHref} className="btn btn-ghost text-sm">
+      <Link href={cancelHref} className="btn btn-ghost">
         Cancel
       </Link>
     </div>
+  );
+}
+
+/** New items go to the end of the list unless told otherwise. */
+function Order({ record, nextOrder = 0 }: { record?: { order?: number }; nextOrder?: number }) {
+  return (
+    <Field label="Position" name="order" type="number" defaultValue={record?.order ?? nextOrder} hint="Lower numbers come first." />
   );
 }
 
@@ -26,10 +36,10 @@ type MemberRow = {
   skills?: unknown; linkedin?: string | null; github?: string | null;
   twitter?: string | null; order?: number;
 };
-export function MemberForm({ record, action }: { record?: MemberRow; action: (fd: FormData) => void }) {
+export function MemberForm({ record, nextOrder, action }: { record?: MemberRow; nextOrder?: number; action: SaveAction }) {
   return (
     <Card>
-      <form action={action} className="space-y-4">
+      <AdminForm action={action}>
         {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name" name="name" defaultValue={record?.name} required />
@@ -41,24 +51,24 @@ export function MemberForm({ record, action }: { record?: MemberRow; action: (fd
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="LinkedIn URL" name="linkedin" defaultValue={record?.linkedin ?? ""} />
           <Field label="GitHub URL" name="github" defaultValue={record?.github ?? ""} />
-          <Field label="Twitter URL" name="twitter" defaultValue={record?.twitter ?? ""} />
+          <Field label="X (Twitter) URL" name="twitter" defaultValue={record?.twitter ?? ""} />
         </div>
-        <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? 0} />
+        <Order record={record} nextOrder={nextOrder} />
         <Actions cancelHref="/techzadmin/team" />
-      </form>
+      </AdminForm>
     </Card>
   );
 }
 
 // ---------------- Project ----------------
 type ProjectRow = {
-  id?: string; slug?: string; title?: string; category?: string; year?: string;
+  id?: string; title?: string; category?: string; year?: string;
   summary?: string; cover?: string; gallery?: unknown; demoVideo?: string;
   tags?: unknown; client?: string;
-  services?: unknown; challenge?: string; solution?: string; results?: unknown;
+  challenge?: string; solution?: string; results?: unknown;
   order?: number;
 };
-export function ProjectForm({ record, action }: { record?: ProjectRow; action: (fd: FormData) => void }) {
+export function ProjectForm({ record, nextOrder, action }: { record?: ProjectRow; nextOrder?: number; action: SaveAction }) {
   const results = Array.isArray(record?.results)
     ? (record!.results as { value: string; label: string }[])
         .map((r) => `${r.value} | ${r.label}`)
@@ -66,12 +76,9 @@ export function ProjectForm({ record, action }: { record?: ProjectRow; action: (
     : "";
   return (
     <Card>
-      <form action={action} className="space-y-4">
+      <AdminForm action={action}>
         {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Title" name="title" defaultValue={record?.title} required />
-          <Field label="Slug" name="slug" defaultValue={record?.slug} required hint="URL id, e.g. northwind-commerce" />
-        </div>
+        <Field label="Title" name="title" defaultValue={record?.title} required />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Category" name="category" defaultValue={record?.category} required hint="e.g. E-commerce Platform" />
           <Field label="Year" name="year" defaultValue={record?.year} required />
@@ -86,17 +93,14 @@ export function ProjectForm({ record, action }: { record?: ProjectRow; action: (
           max={4}
         />
         <VideoField label="Demo video" name="demoVideo" defaultValue={record?.demoVideo ?? ""} folder="projects" />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Tags" name="tags" defaultValue={j(record?.tags)} hint="Comma-separated" />
-          <Field label="Services" name="services" defaultValue={j(record?.services)} hint="Comma-separated" />
-        </div>
+        <Field label="Tags" name="tags" defaultValue={j(record?.tags)} hint="Separate with commas, e.g. Next.js, AI" />
         <Field label="Client" name="client" defaultValue={record?.client} />
-        <Textarea label="Challenge" name="challenge" defaultValue={record?.challenge} />
-        <Textarea label="Solution" name="solution" defaultValue={record?.solution} />
-        <Textarea label="Results" name="results" defaultValue={results} hint="One per line: value | label  (e.g. 2M+ | Monthly orders)" />
-        <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? 0} />
+        <Textarea label="The challenge" name="challenge" defaultValue={record?.challenge} />
+        <Textarea label="What we built" name="solution" defaultValue={record?.solution} />
+        <Textarea label="Results" name="results" defaultValue={results} hint="One per line, with | between the number and what it means, e.g. 15 min | Automated check interval. The first one is shown largest." />
+        <Order record={record} nextOrder={nextOrder} />
         <Actions cancelHref="/techzadmin/projects" />
-      </form>
+      </AdminForm>
     </Card>
   );
 }
@@ -109,19 +113,19 @@ type ServiceRow = {
 export function ServiceForm({
   record,
   projects,
-  nextOrder = 0,
+  nextOrder,
   action,
 }: {
   record?: ServiceRow;
   projects: { slug: string; title: string }[];
   nextOrder?: number;
-  action: (fd: FormData) => void;
+  action: SaveAction;
 }) {
   const includes = Array.isArray(record?.includes) ? (record.includes as string[]).join("\n") : "";
   const chosen = Array.isArray(record?.projects) ? (record.projects as string[]) : [];
   return (
     <Card>
-      <form action={action} className="space-y-4">
+      <AdminForm action={action}>
         {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
         <Field label="Title" name="title" defaultValue={record?.title} required hint="e.g. Workflow automation" />
         <Textarea label="Description" name="summary" defaultValue={record?.summary} rows={3} required hint="One or two sentences shown under the title." />
@@ -144,10 +148,10 @@ export function ServiceForm({
           </div>
           <span className="mt-1 block text-xs text-faint">Shown as links to the case studies. Leave all unticked to hide them.</span>
         </fieldset>
-        <ImageField label="Picture (optional; the first matching project's picture is used if empty)" name="cover" defaultValue={record?.cover} folder="services" />
-        <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? nextOrder} hint="Lower numbers come first." />
+        <ImageField label="Picture (optional)" name="cover" defaultValue={record?.cover} folder="services" hint="If empty, the first ticked project's picture is used." />
+        <Order record={record} nextOrder={nextOrder} />
         <Actions cancelHref="/techzadmin/services" />
-      </form>
+      </AdminForm>
     </Card>
   );
 }
@@ -158,7 +162,7 @@ type PostRow = {
   readingTime?: string; category?: string; cover?: string; author?: string;
   content?: unknown; published?: boolean; order?: number;
 };
-export function PostForm({ record, action }: { record?: PostRow; action: (fd: FormData) => void }) {
+export function PostForm({ record, nextOrder = 0, action }: { record?: PostRow; nextOrder?: number; action: SaveAction }) {
   const dateVal = record?.date
     ? (record.date instanceof Date ? record.date : new Date(record.date))
         .toISOString()
@@ -169,27 +173,28 @@ export function PostForm({ record, action }: { record?: PostRow; action: (fd: Fo
     : "";
   return (
     <Card>
-      <form action={action} className="space-y-4">
+      <AdminForm action={action}>
         {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Title" name="title" defaultValue={record?.title} required />
-          <Field label="Slug" name="slug" defaultValue={record?.slug} required />
-        </div>
-        <Textarea label="Excerpt" name="excerpt" defaultValue={record?.excerpt} rows={2} required />
+        <Field label="Title" name="title" defaultValue={record?.title} required />
+        <Field
+          label="Web address"
+          name="slug"
+          defaultValue={record?.slug}
+          hint={record?.id ? "The part after techagentz.online/blog/. Changing it breaks links you've already shared." : "The part after techagentz.online/blog/. Leave empty to make it from the title."}
+        />
+        <Textarea label="Short description" name="excerpt" defaultValue={record?.excerpt} rows={2} required />
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Date" name="date" type="date" defaultValue={dateVal} />
-          <Field label="Reading time" name="readingTime" defaultValue={record?.readingTime} hint="e.g. 6 min read" />
+          <Field label="Date" name="date" type="date" defaultValue={dateVal} hint={record?.id ? undefined : "Leave empty for today."} />
+          <Field label="Reading time" name="readingTime" defaultValue={record?.readingTime} hint="Leave empty to work it out." />
           <Field label="Category" name="category" defaultValue={record?.category} />
         </div>
-        <Field label="Author" name="author" defaultValue={record?.author} required />
+        <Field label="Author" name="author" defaultValue={record?.author ?? "TechAgentz"} required />
         <ImageField label="Cover image" name="cover" defaultValue={record?.cover} folder="blog" required />
-        <Textarea label="Content" name="content" defaultValue={content} rows={10} hint="One paragraph per line. Start a line with ## for a heading. For a picture, use ![description](link to the picture) on its own line." />
-        <div className="flex items-center justify-between">
-          <Toggle label="Published" name="published" defaultChecked={record?.published ?? true} />
-          <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? 0} />
-        </div>
+        <Textarea label="Content" name="content" defaultValue={content} rows={14} required hint="One paragraph per line. Start a line with ## for a heading. For a picture, use ![description](link to the picture) on its own line." />
+        <Field label="Position" name="order" type="number" defaultValue={record?.order ?? nextOrder} hint="Lower numbers come first. Posts with the same number go newest first." />
+        <Toggle label="Published (untick to keep it as a draft)" name="published" defaultChecked={record?.published ?? true} />
         <Actions cancelHref="/techzadmin/blog" />
-      </form>
+      </AdminForm>
     </Card>
   );
 }
@@ -199,10 +204,10 @@ type TestimonialRow = {
   id?: string; quote?: string; name?: string; role?: string; company?: string;
   avatar?: string; order?: number;
 };
-export function TestimonialForm({ record, action }: { record?: TestimonialRow; action: (fd: FormData) => void }) {
+export function TestimonialForm({ record, nextOrder, action }: { record?: TestimonialRow; nextOrder?: number; action: SaveAction }) {
   return (
     <Card>
-      <form action={action} className="space-y-4">
+      <AdminForm action={action}>
         {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
         <Textarea label="Quote" name="quote" defaultValue={record?.quote} required />
         <div className="grid gap-4 sm:grid-cols-3">
@@ -210,36 +215,33 @@ export function TestimonialForm({ record, action }: { record?: TestimonialRow; a
           <Field label="Role" name="role" defaultValue={record?.role} />
           <Field label="Company" name="company" defaultValue={record?.company} />
         </div>
-        <ImageField label="Avatar" name="avatar" defaultValue={record?.avatar} folder="avatars" aspect="aspect-square" required />
-        <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? 0} />
+        <ImageField label="Photo (optional)" name="avatar" defaultValue={record?.avatar} folder="avatars" aspect="aspect-square" />
+        <Order record={record} nextOrder={nextOrder} />
         <Actions cancelHref="/techzadmin/testimonials" />
-      </form>
+      </AdminForm>
     </Card>
   );
 }
 
 // ---------------- Expertise ----------------
 type ExpertiseRow = {
-  id?: string; title?: string; icon?: string; skills?: unknown; order?: number;
+  id?: string; title?: string; skills?: unknown; order?: number;
 };
-export function ExpertiseForm({ record, action }: { record?: ExpertiseRow; action: (fd: FormData) => void }) {
+export function ExpertiseForm({ record, nextOrder, action }: { record?: ExpertiseRow; nextOrder?: number; action: SaveAction }) {
   const skills = Array.isArray(record?.skills)
-    ? (record!.skills as { name: string; level: number }[])
-        .map((s) => `${s.name} | ${s.level}`)
+    ? (record!.skills as { name: string }[])
+        .map((s) => s.name)
         .join("\n")
     : "";
   return (
     <Card>
-      <form action={action} className="space-y-4">
+      <AdminForm action={action}>
         {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Title" name="title" defaultValue={record?.title} required />
-          <Field label="Icon" name="icon" defaultValue={record?.icon} hint="Not shown in the current design. code, server, smartphone, cloud, sparkles, palette" />
-        </div>
-        <Textarea label="Skills" name="skills" defaultValue={skills} rows={5} hint="One per line: name | level  (e.g. React & Next.js | 98)" />
-        <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? 0} />
+        <Field label="Title" name="title" defaultValue={record?.title} required />
+        <Textarea label="Skills" name="skills" defaultValue={skills} rows={5} hint="One per line, e.g. React & Next.js" />
+        <Order record={record} nextOrder={nextOrder} />
         <Actions cancelHref="/techzadmin/expertise" />
-      </form>
+      </AdminForm>
     </Card>
   );
 }
@@ -248,10 +250,10 @@ export function ExpertiseForm({ record, action }: { record?: ExpertiseRow; actio
 type ProcessRow = {
   id?: string; step?: string; title?: string; body?: string; icon?: string; order?: number;
 };
-export function ProcessForm({ record, action }: { record?: ProcessRow; action: (fd: FormData) => void }) {
+export function ProcessForm({ record, nextOrder, action }: { record?: ProcessRow; nextOrder?: number; action: SaveAction }) {
   return (
     <Card>
-      <form action={action} className="space-y-4">
+      <AdminForm action={action}>
         {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Step" name="step" defaultValue={record?.step} hint="e.g. 01" />
@@ -259,9 +261,9 @@ export function ProcessForm({ record, action }: { record?: ProcessRow; action: (
           <Field label="Icon" name="icon" defaultValue={record?.icon} hint="search, pen, code, rocket, trend" />
         </div>
         <Textarea label="Body" name="body" defaultValue={record?.body} required />
-        <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? 0} />
+        <Order record={record} nextOrder={nextOrder} />
         <Actions cancelHref="/techzadmin/process" />
-      </form>
+      </AdminForm>
     </Card>
   );
 }
@@ -271,10 +273,10 @@ type ResourceRow = {
   id?: string; title?: string; description?: string; kind?: string;
   fileUrl?: string; cover?: string; fileSize?: string; order?: number;
 };
-export function ResourceForm({ record, action }: { record?: ResourceRow; action: (fd: FormData) => void }) {
+export function ResourceForm({ record, nextOrder, action }: { record?: ResourceRow; nextOrder?: number; action: SaveAction }) {
   return (
     <Card>
-      <form action={action} className="space-y-4">
+      <AdminForm action={action}>
         {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Title" name="title" defaultValue={record?.title} required hint="e.g. 2026 Product Catalog" />
@@ -299,9 +301,9 @@ export function ResourceForm({ record, action }: { record?: ResourceRow; action:
           required
         />
         <ImageField label="Cover thumbnail" name="cover" defaultValue={record?.cover} folder="resources" aspect="aspect-[4/5]" />
-        <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? 0} />
+        <Order record={record} nextOrder={nextOrder} />
         <Actions cancelHref="/techzadmin/resources" />
-      </form>
+      </AdminForm>
     </Card>
   );
 }
@@ -310,19 +312,19 @@ export function ResourceForm({ record, action }: { record?: ResourceRow; action:
 type ValueRow = {
   id?: string; icon?: string; title?: string; body?: string; order?: number;
 };
-export function ValueForm({ record, action }: { record?: ValueRow; action: (fd: FormData) => void }) {
+export function ValueForm({ record, nextOrder, action }: { record?: ValueRow; nextOrder?: number; action: SaveAction }) {
   return (
     <Card>
-      <form action={action} className="space-y-4">
+      <AdminForm action={action}>
         {record?.id && <input type="hidden" name="id" defaultValue={record.id} />}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Title" name="title" defaultValue={record?.title} required />
           <Field label="Icon" name="icon" defaultValue={record?.icon} hint="target, layers, shield, zap, sparkles, trend" />
         </div>
         <Textarea label="Body" name="body" defaultValue={record?.body} required />
-        <Field label="Sort order" name="order" type="number" defaultValue={record?.order ?? 0} />
+        <Order record={record} nextOrder={nextOrder} />
         <Actions cancelHref="/techzadmin/values" />
-      </form>
+      </AdminForm>
     </Card>
   );
 }

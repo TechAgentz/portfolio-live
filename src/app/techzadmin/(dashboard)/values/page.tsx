@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireSignIn } from "@/lib/session";
-import { PageHeader } from "../../_components/ui";
+import { PageHeader, NotShownNote } from "../../_components/ui";
 import { AdminList, AdminRow } from "../../_components/AdminRow";
 import { deleteValue } from "../../actions";
 
@@ -14,20 +14,21 @@ export default async function ValuesList() {
     <div>
       <PageHeader
         title="Values"
-        subtitle="The value cards shown in the About section."
+        subtitle="What your company stands for."
         action={
-          <Link href="/techzadmin/values/new" className="btn btn-accent text-sm">
+          <Link href="/techzadmin/values/new" className="btn btn-accent">
             Add new
           </Link>
         }
       />
+      <NotShownNote />
       <AdminList empty={rows.length === 0}>
         {rows.map((v) => (
           <AdminRow
             key={v.id}
             id={v.id}
             title={v.title}
-            meta={`${v.body}  ·  icon: ${v.icon}`}
+            meta={v.body}
             editHref={`/techzadmin/values/${v.id}`}
             deleteAction={deleteValue}
           />

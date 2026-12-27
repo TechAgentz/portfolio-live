@@ -6,7 +6,7 @@
    on the public site belongs to the work itself: project images rest in
    cobalt ink and turn full colour when they have the visitor's attention.
 
-   The admin panel (`.theme-light`) keeps its own palette, fonts and
+   The admin panel (`.theme-light`) shares them, with its own
    buttons. Public UI uses the classes in the "Public site" layer below.
 ================================================================== */
 :root {
@@ -49,48 +49,16 @@
   --ff-mono: var(--font-jetbrains-mono);
 }
 
-/* The admin panel keeps the light palette — its surfaces are hardcoded
-   white, so the dark tokens would render its text unreadable.
-   `color` must be re-declared here, not just the token: descendants inherit
-   body's already-computed near-white, which a deeper var redefinition alone
-   would not override. */
+/* The admin panel shares the site's colours and font. */
 .theme-light {
-  color: var(--foreground);
-  color-scheme: dark;
-  --ff-sans: var(--font-dm-sans);
-  --ff-display: var(--font-space-grotesk);
-  font-family: var(--ff-sans), system-ui, sans-serif;
-
-  --accent-ink: #ffffff;
-  --violet: #8b5cf6;
-  --violet-bright: #a78bfa;
-  --cyan: #22d3ee;
-  --grad-brand: linear-gradient(120deg, #3b82f6 0%, #6366f1 55%, #8b5cf6 100%);
-  --ring: rgba(96, 165, 250, 0.4);
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --background: #eef2f8;
-  --surface: #f4f7fb;
-  --surface-2: #e9eef6;
-  --elevated: #ffffff;
-
-  --foreground: #0b1220;
-  --muted: #52607a;
-  --faint: #94a3b8;
-
-  --border: #e6ebf2;
-  --border-strong: #d3dbe6;
-
-  --accent: #2563eb;
-  --accent-dim: #1d4ed8;
-  --accent-bright: #3b82f6;
-  --accent-soft: #eff4ff;
-  --accent-glow: rgba(37, 99, 235, 0.14);
-
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
-  --shadow-lg: 0 24px 60px -24px rgba(37, 99, 235, 0.28);
-  --shadow-xl: 0 40px 90px -32px rgba(15, 23, 42, 0.24);
+  --background: #f3f5fb;
+  --faint: var(--muted); /* small hints must stay readable */
+}
+.theme-light :is(input:not([type="checkbox"]), textarea, select) {
+  border-color: var(--border-strong);
+}
+.theme-light :is(input:not([type="checkbox"]), textarea, select):focus {
+  border-color: var(--accent);
 }
 
 @theme inline {
@@ -123,12 +91,6 @@
     border-color: var(--border);
   }
 }
-/* Unlayered on purpose: the admin was built with this winning over
-   border-colour utilities. */
-:where(.theme-light, .theme-light *) {
-  border-color: var(--border);
-}
-
 html {
   background: var(--background);
   scroll-behavior: smooth;
@@ -154,22 +116,6 @@ body {
 }
 
 /* Admin pages keep the page chrome they had before the public redesign. */
-html:has(.theme-light) {
-  background: #06060f;
-  scroll-padding-top: 6rem;
-  overflow-x: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-html:has(.theme-light)::-webkit-scrollbar {
-  display: none;
-}
-html:has(.theme-light) body {
-  background: #06060f;
-  line-height: 1.5;
-  overflow-x: hidden;
-}
-
 main {
   overflow-x: clip;
 }
@@ -198,6 +144,10 @@ main {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 6px;
+}
+.admin-menu :focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -2px;
 }
 
 .skip-link {
@@ -236,66 +186,33 @@ main {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 0.9375rem;
   font-weight: 600;
-  font-size: 0.95rem;
-  border-radius: 999px;
-  padding: 0.85rem 1.6rem;
-  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
-    background 0.25s var(--ease), border-color 0.25s var(--ease);
-  cursor: pointer;
+  line-height: 1.3;
   white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
 }
-
 .btn-accent {
-  background: var(--grad-brand);
+  background: var(--accent);
   color: var(--accent-ink);
-  box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.75);
 }
 .btn-accent:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 46px -12px rgba(139, 92, 246, 0.8);
-  filter: brightness(1.08);
+  background: var(--accent-dim);
 }
-
-/* Glass pill on the dark canvas — a translucent panel, not a white chip. */
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #ffffff;
+  border-color: var(--border-strong);
   color: var(--foreground);
-  backdrop-filter: blur(10px);
 }
 .btn-ghost:hover {
-  transform: translateY(-2px);
-  border-color: rgba(96, 165, 250, 0.55);
-  background: rgba(255, 255, 255, 0.11);
-}
-
-.btn-outline {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: var(--foreground);
-}
-.btn-outline:hover {
-  border-color: var(--accent-bright);
-  color: var(--accent-bright);
-  transform: translateY(-2px);
-}
-
-.theme-light .btn-ghost {
-  background: var(--elevated);
-  border-color: var(--border-strong);
-  backdrop-filter: none;
-}
-.theme-light .btn-ghost:hover {
-  background: var(--elevated);
   border-color: var(--accent);
   color: var(--accent);
-}
-.theme-light .btn-outline {
-  border-color: var(--border-strong);
-}
-.theme-light .btn-accent {
-  background: linear-gradient(180deg, var(--accent-bright), var(--accent));
 }
 
 /* ------------------------------------------------------------------

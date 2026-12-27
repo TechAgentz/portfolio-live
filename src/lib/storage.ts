@@ -74,36 +74,60 @@ const EXT: Record<string, string> = {
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
 };
 
+const auth = () => ({
+  apikey: SERVICE_KEY as string,
+  Authorization: `Bearer ${SERVICE_KEY}`,
+});
+
+const publicUrl = (path: string) =>
+  `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
+
+async function newPath(contentType: string, folder: string) {
+  if (!SERVICE_KEY) throw new Error("SUPABASE_SERVICE_ROLE_KEY not set");
+  await ensureBucket();
+  const safeFolder = folder.replace(/[^a-z0-9_-]/gi, "") || "misc";
+  return `${safeFolder}/${randomUUID()}.${EXT[contentType] ?? "bin"}`;
+}
+
+async function failed(res: Response) {
+  const detail = await res.text().catch(() => "");
+  return new Error(`Storage refused the upload (${res.status}) ${detail}`);
+}
+
 /**
- * Uploads image bytes to Supabase Storage and returns the public URL.
- * Compression happens client-side (canvas → WebP) before upload; images
- * arriving here are already optimized.
+ * Uploads a file to Supabase Storage and returns its public URL. Pictures are
+ * already shrunk in the browser by the time they get here.
  */
 export async function uploadToStorage(
   input: Buffer | Uint8Array,
   contentType: string,
   folder: string
 ): Promise<string> {
-  if (!SERVICE_KEY) throw new Error("SUPABASE_SERVICE_ROLE_KEY not set");
-  await ensureBucket();
-
-  const safeFolder = (folder || "misc").replace(/[^a-z0-9_-]/gi, "");
-  const ext = EXT[contentType] ?? "bin";
-  const path = `${safeFolder}/${randomUUID()}.${ext}`;
-
+  const path = await newPath(contentType, folder);
   const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
     method: "POST",
-    headers: {
-      apikey: SERVICE_KEY,
-      Authorization: `Bearer ${SERVICE_KEY}`,
-      "Content-Type": contentType,
-      "x-upsert": "true",
-    },
+    headers: { ...auth(), "Content-Type": contentType, "x-upsert": "true" },
     body: new Uint8Array(input),
   });
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`Upload failed (${res.status}) ${detail}`.slice(0, 300));
-  }
-  return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
+  if (!res.ok) throw await failed(res);
+  return publicUrl(path);
+}
+
+/**
+ * A one-time link the browser can upload one file to. For files too large to
+ * pass through our own server; the storage bucket enforces type and size.
+ */
+export async function signedUpload(contentType: string, folder: string) {
+  const path = await newPath(contentType, folder);
+  const res = await fetch(
+    `${SUPABASE_URL}/storage/v1/object/upload/sign/${BUCKET}/${path}`,
+    {
+      method: "POST",
+      headers: { ...auth(), "Content-Type": "application/json" },
+      body: "{}",
+    }
+  );
+  if (!res.ok) throw await failed(res);
+  const { url } = (await res.json()) as { url: string };
+  return { url: publicUrl(path), uploadUrl: `${SUPABASE_URL}/storage/v1${url}` };
 }

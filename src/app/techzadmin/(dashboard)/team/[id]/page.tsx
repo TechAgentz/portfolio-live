@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireSignIn } from "@/lib/session";
-import { PageHeader, BackLink } from "../../../_components/ui";
+import { PageHeader, BackLink, NotShownNote } from "../../../_components/ui";
 import { MemberForm } from "../../../_components/forms";
 import { saveMember } from "../../../actions";
 
@@ -20,6 +20,7 @@ export default async function EditMember({
     <div>
       <BackLink href="/techzadmin/team" label="Back to team" />
       <PageHeader title="Edit team member" />
+      <NotShownNote />
       <MemberForm record={record} action={saveMember} />
     </div>
   );

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireSignIn } from "@/lib/session";
-import { PageHeader, BackLink } from "../../../_components/ui";
+import { PageHeader, BackLink, NotShownNote } from "../../../_components/ui";
 import { ValueForm } from "../../../_components/forms";
 import { saveValue } from "../../../actions";
 
@@ -20,6 +20,7 @@ export default async function EditValue({
     <div>
       <BackLink href="/techzadmin/values" label="Back to values" />
       <PageHeader title="Edit value" />
+      <NotShownNote />
       <ValueForm record={record} action={saveValue} />
     </div>
   );

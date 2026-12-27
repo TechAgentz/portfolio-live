@@ -16,12 +16,15 @@ export default async function ServicesList() {
         title="Services"
         subtitle="The cards on the Services page, also listed on the homepage and in the footer."
         action={
-          <Link href="/techzadmin/services/new" className="btn btn-accent text-sm">
+          <Link href="/techzadmin/services/new" className="btn btn-accent">
             Add new
           </Link>
         }
       />
-      <AdminList empty={rows.length === 0}>
+      <AdminList
+        empty={rows.length === 0}
+        emptyNote="Until then, your site shows the services it was built with."
+      >
         {rows.map((s) => (
           <AdminRow
             key={s.id}
@@ -29,6 +32,7 @@ export default async function ServicesList() {
             title={s.title}
             meta={s.summary}
             editHref={`/techzadmin/services/${s.id}`}
+            viewHref={`/services#${s.slug}`}
             deleteAction={deleteService}
             thumb={
               s.cover ? (

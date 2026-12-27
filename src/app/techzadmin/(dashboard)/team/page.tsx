@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireSignIn } from "@/lib/session";
-import { PageHeader } from "../../_components/ui";
+import { PageHeader, NotShownNote, Thumb } from "../../_components/ui";
 import { AdminList, AdminRow } from "../../_components/AdminRow";
 import { deleteMember } from "../../actions";
 
@@ -14,13 +14,14 @@ export default async function TeamList() {
     <div>
       <PageHeader
         title="Team"
-        subtitle="Members shown in the Meet the Team grid."
+        subtitle="Names, roles and photos of your team."
         action={
-          <Link href="/techzadmin/team/new" className="btn btn-accent text-sm">
+          <Link href="/techzadmin/team/new" className="btn btn-accent">
             Add new
           </Link>
         }
       />
+      <NotShownNote />
       <AdminList empty={rows.length === 0}>
         {rows.map((m) => (
           <AdminRow
@@ -30,14 +31,7 @@ export default async function TeamList() {
             meta={m.role}
             editHref={`/techzadmin/team/${m.id}`}
             deleteAction={deleteMember}
-            thumb={
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={m.photo}
-                alt=""
-                className="h-11 w-11 shrink-0 rounded-lg object-cover"
-              />
-            }
+            thumb={<Thumb src={m.photo} />}
           />
         ))}
       </AdminList>

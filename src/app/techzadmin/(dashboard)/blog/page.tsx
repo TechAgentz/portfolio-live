@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/format";
 import { requireSignIn } from "@/lib/session";
-import { PageHeader } from "../../_components/ui";
+import { PageHeader, Thumb } from "../../_components/ui";
 import { AdminList, AdminRow } from "../../_components/AdminRow";
 import { deletePost } from "../../actions";
 
@@ -17,9 +17,9 @@ export default async function BlogList() {
     <div>
       <PageHeader
         title="Blog"
-        subtitle="Blog posts. Unpublished drafts are hidden from the public site."
+        subtitle="Drafts are hidden from visitors until you tick Published."
         action={
-          <Link href="/techzadmin/blog/new" className="btn btn-accent text-sm">
+          <Link href="/techzadmin/blog/new" className="btn btn-accent">
             Add new
           </Link>
         }
@@ -29,14 +29,13 @@ export default async function BlogList() {
           <AdminRow
             key={p.id}
             id={p.id}
-            title={`${p.title}${p.published ? "" : "  · draft"}`}
+            title={p.title}
+            badge={p.published ? undefined : "Draft"}
+            viewHref={p.published ? `/blog/${p.slug}` : undefined}
             meta={`${p.category} · ${formatDate(p.date.toISOString())}`}
             editHref={`/techzadmin/blog/${p.id}`}
             deleteAction={deletePost}
-            thumb={
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.cover} alt="" className="h-11 w-16 shrink-0 rounded-lg object-cover" />
-            }
+            thumb={<Thumb src={p.cover} wide />}
           />
         ))}
       </AdminList>
