@@ -179,7 +179,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <Navbar settings={settings} />
+      <Navbar />
       <main id="main" tabIndex={-1}>
         <div className="wrap grid items-center gap-12 pb-[clamp(4.5rem,3rem+6vw,9rem)] pt-12 md:pt-[72px] lg:grid-cols-12 lg:gap-6">
           <div className="lg:col-span-6">

@@ -7,7 +7,7 @@ export default async function NotFound() {
   const settings = await getSettings();
   return (
     <>
-      <Navbar settings={settings} />
+      <Navbar />
       <main id="main" tabIndex={-1} className="wrap section min-h-[60svh]">
         <h1 className="t-h1">Page not found</h1>
         <p className="t-lead mt-5 text-muted">

@@ -34,7 +34,7 @@ export default async function Home() {
 
   return (
     <>
-      <Navbar settings={settings} />
+      <Navbar />
       <main id="main" tabIndex={-1}>
         <Hero settings={settings} projects={projects} />
         <Expertise groups={expertise} services={services} heading={sections.expertise} />

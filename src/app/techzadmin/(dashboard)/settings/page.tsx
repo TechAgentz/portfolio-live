@@ -41,7 +41,7 @@ export default async function SettingsPage() {
         <form action={saveSettings} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Site name" name="name" defaultValue={v.name} required />
-            <Field label="Brand mark" name="brandMark" defaultValue={v.brandMark} hint="Short initials, e.g. TA" />
+            <Field label="Brand mark" name="brandMark" defaultValue={v.brandMark} hint="Not shown in the current design." />
           </div>
           <Field label="Tagline" name="tagline" defaultValue={v.tagline} />
           <Textarea label="Hero headline" name="headline" defaultValue={v.headline} rows={2} />

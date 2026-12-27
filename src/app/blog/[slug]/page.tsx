@@ -64,7 +64,7 @@ export default async function BlogPost({
   return (
     <>
       <ScrollProgress />
-      <Navbar settings={settings} />
+      <Navbar />
       <main id="main" tabIndex={-1}>
         <article className="wrap pb-20 pt-8 md:pt-14">
           <div className="lg:grid lg:grid-cols-12 lg:gap-x-6">

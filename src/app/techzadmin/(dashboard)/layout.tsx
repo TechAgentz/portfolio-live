@@ -4,6 +4,7 @@ import { requireSignIn } from "@/lib/session";
 import { SignOut } from "../_components/SignOut";
 import { Toaster } from "../_components/toast";
 import { SidebarNav, MobileNav } from "../_components/NavLinks";
+import { LogoIcon } from "@/components/Logo";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +23,7 @@ export default async function DashboardLayout({
         {/* Sidebar (dark, high-contrast) */}
         <aside className="sticky top-6 hidden h-[calc(100vh-3rem)] w-60 shrink-0 flex-col self-start rounded-2xl bg-slate-900 p-4 text-slate-300 shadow-xl ring-1 ring-black/5 lg:flex">
           <Link href="/techzadmin" className="mb-6 flex items-center gap-2.5 px-1">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-accent-bright to-accent text-sm font-bold text-white shadow-[0_8px_20px_-8px_rgba(37,99,235,0.9)]">
-              TA
-            </span>
+            <LogoIcon className="h-9 w-9" />
             <div>
               <div className="font-display text-sm font-bold leading-tight text-white">
                 TechAgents
@@ -55,9 +54,7 @@ export default async function DashboardLayout({
           {/* Mobile top bar */}
           <div className="mb-4 flex items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-white shadow-lg lg:hidden">
             <Link href="/techzadmin" className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-accent-bright to-accent text-xs font-bold text-white">
-                TA
-              </span>
+              <LogoIcon className="h-8 w-8" />
               <span className="font-display text-sm font-bold">Admin</span>
             </Link>
             <SignOut />

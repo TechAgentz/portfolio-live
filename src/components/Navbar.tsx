@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { site, type SiteSettings } from "@/data/site";
 import ConnectButton, { openContact } from "./ConnectButton";
 import { Icon } from "./Icons";
+import Logo from "./Logo";
 import SectionLink from "./SectionLink";
 
 /** Homepage sections, plus the standalone /services, /about and /blog pages. */
@@ -16,11 +16,7 @@ const links = [
   { href: "/blog", label: "Blog" },
 ];
 
-export default function Navbar({
-  settings = site as SiteSettings,
-}: {
-  settings?: SiteSettings;
-}) {
+export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("top");
   const [open, setOpen] = useState(false);
@@ -93,17 +89,9 @@ export default function Navbar({
         <SectionLink
           href="/#top"
           onClick={() => setOpen(false)}
-          className="flex min-h-11 min-w-0 items-center gap-3"
+          className="flex min-h-11 shrink-0 items-center"
         >
-          <span
-            aria-hidden
-            className="grid h-8 min-w-8 shrink-0 place-items-center rounded bg-accent px-1 text-sm font-semibold text-white"
-          >
-            {settings.brandMark}
-          </span>
-          <span className="truncate text-lg font-semibold tracking-[-0.01em]">
-            {settings.name}
-          </span>
+          <Logo className="h-8 w-auto md:h-9" />
         </SectionLink>
 
         <div className="hidden shrink-0 items-center gap-8 md:flex">

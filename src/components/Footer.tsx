@@ -3,6 +3,7 @@ import { getServices } from "@/lib/queries";
 import ConnectButton from "./ConnectButton";
 import ContactDialog from "./ContactDialog";
 import { Icon } from "./Icons";
+import Logo from "./Logo";
 import SectionLink from "./SectionLink";
 
 const company = {
@@ -42,8 +43,8 @@ export default async function Footer({
         <div className="wrap">
           <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-12">
             <div className="col-span-2 lg:col-span-5">
-              <SectionLink href="/#top" className="t-h2 inline-block">
-                {site.name}
+              <SectionLink href="/#top" className="inline-block">
+                <Logo className="h-12 w-auto max-w-full lg:h-14" zClassName="fill-current" />
               </SectionLink>
               <p className="mt-4 max-w-[36ch] text-on-ink">
                 {site.tagline}. We design, build, and scale digital products for

@@ -21,7 +21,7 @@ export default async function BlogIndex() {
 
   return (
     <>
-      <Navbar settings={settings} />
+      <Navbar />
       <main id="main" tabIndex={-1} className="min-h-[60svh]">
         <div className="wrap pb-[clamp(4.5rem,3rem+6vw,9rem)] pt-12 md:pt-[72px]">
           <SectionHeading
